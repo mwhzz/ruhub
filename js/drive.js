@@ -20,7 +20,7 @@
     W = r.width; H = r.height; dpr = Math.min(devicePixelRatio || 1, 2);
     for (const cv of [ground, layer, skid]) { cv.width = W * dpr; cv.height = H * dpr; }
     for (const x of [g, c, sk]) x.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const wide = W > 900, cb = copy.getBoundingClientRect();
+    const wide = matchMedia("(min-width:901px)").matches, cb = copy.getBoundingClientRect();
     road = Math.max(44, Math.min(W * .062, 88)); size = road * 1.05;
     const pad = road * .8;
     const box = wide ? [Math.max(W * .57, cb.right - r.left + pad), pad + 6, W - pad - 10, H - pad - 6] : [pad, cb.bottom - r.top + pad + 26, W - pad, H - pad - 6];
@@ -38,7 +38,7 @@
 
   function trace(x) { x.beginPath(); path.forEach((p, i) => x[i ? "lineTo" : "moveTo"](p[0], p[1])); x.closePath(); }
   function paintGround() {
-    g.fillStyle = "#0a120d"; g.fillRect(0, 0, W, H);
+    g.fillStyle = "#0c1711"; g.fillRect(0, 0, W, H);
     let s = 7; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
     for (let i = 0; i < W * H / 260; i++) { g.fillStyle = rnd() > .5 ? "rgba(190,255,170,.055)" : "rgba(0,0,0,.35)"; g.fillRect(rnd() * W, rnd() * H, 1.5, 1.5); }
     g.lineJoin = "round";
@@ -47,7 +47,7 @@
     g.setLineDash([]);
     const a = path[36], b = path[38], n = 6, q = road / n;   // start line
     g.save(); g.translate(a[0], a[1]); g.rotate(Math.atan2(b[1] - a[1], b[0] - a[0]));
-    for (let i = 0; i < n; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? "#0a120d" : "#eef5ea"; g.fillRect(j * q, -road / 2 + i * q, q, q); }
+    for (let i = 0; i < n; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? "#0c1711" : "#eef5ea"; g.fillRect(j * q, -road / 2 + i * q, q, q); }
     g.restore();
   }
 

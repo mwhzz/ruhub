@@ -2,109 +2,98 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RC Hub: RC cars, drones, boats and parts</title>
-<meta name="description" content="Shop RC cars, drones, planes, boats and spare parts at RC Hub.">
-<meta name="theme-color" content="#0a120d">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RC Hub: drones and drone parts</title>
+<meta name="description" content="Camera drones, FPV drones and drone parts from RC Hub.">
+<meta name="theme-color" content="#080a09">
 <meta property="og:title" content="RC Hub"><meta property="og:image" content="https://mwhzz.github.io/ruhub/assets/share.jpg">
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wdth,wght@0,50..125,100..900;1,50..125,100..900&family=Anek+Bangla:wght@400..700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
 <a class="skip" href="#shop">Skip to products</a>
 <header>
-  <a class="logo" href="#top" aria-label="RC Hub, home"><img src="assets/mark.png" alt="" width="44" height="44"><img class="word" src="assets/wordmark.png" alt="" width="122" height="24"></a>
-  <nav aria-label="Main"><a href="#shop">Shop</a><a href="#track">Track</a><a href="#how">How to order</a></nav>
-  <button id="open-cart" class="cart-btn">Cart <span id="cart-n">0</span></button>
+  <a class="logo" href="#top" aria-label="RC Hub, home"><img src="assets/mark.png" alt="" width="42" height="42"><img class="word" src="assets/wordmark.png" alt="" width="122" height="24"></a>
+  <nav aria-label="Main"><a href="#shop">Shop</a><a href="#how">How to order</a></nav>
+  <a class="chat" data-wa="Hello RC Hub!" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2.500a9.500 9.500 0 0 0-8.200 14.300L2.500 21.500l4.800-1.250A9.500 9.500 0 1 0 12 2.500zm0 1.700a7.800 7.800 0 1 1-4 14.500l-.3-.2-2.850.75.76-2.780-.2-.3A7.800 7.800 0 0 1 12 4.200z"/><path fill="currentColor" d="M8.700 7.300c-.2 0-.5.1-.75.35-.25.27-.95.93-.95 2.260 0 1.330.97 2.620 1.100 2.800.14.18 1.900 3 4.680 4.100 2.310.92 2.780.74 3.280.69.500-.05 1.620-.66 1.850-1.300.23-.64.23-1.190.16-1.300-.07-.11-.25-.18-.52-.32-.27-.14-1.620-.8-1.870-.89-.25-.09-.43-.14-.61.14-.18.27-.7.89-.86 1.070-.16.18-.32.2-.59.07-.27-.14-1.150-.43-2.200-1.360-.81-.72-1.360-1.620-1.520-1.890-.16-.27-.02-.42.12-.56.12-.12.27-.32.41-.48.14-.16.18-.27.27-.45.09-.18.05-.34-.02-.48-.07-.14-.6-1.480-.84-2.020-.22-.5-.45-.43-.61-.44z"/></svg>WhatsApp</a>
 </header>
 
 <main>
-<section id="top" class="hero">
-  <div class="hero-text">
-    <h1>RC cars, drones &amp; boats</h1>
-    <p>Pick one, send us your order, and we confirm everything before it ships.</p>
-    <a class="btn" href="#shop">Shop all products</a>
-  </div>
-  <picture><source media="(max-width:900px)" srcset="assets/hero-phone.jpg"><img src="assets/hero.jpg" alt="An RC rock crawler climbing over a concrete block on grass" width="1500" height="1049" fetchpriority="high"></picture>
+<section id="top" class="hero" aria-label="Featured drones">
+  <h1 class="sr">RC Hub: drones and drone parts</h1>
+  <div id="slides" class="slides" tabindex="0" aria-label="Featured drones, scroll sideways"></div>
+  <div id="dots" class="dots"></div>
 </section>
 
-<section class="kinds" aria-label="Categories">
-  <a href="#shop" data-go="cars"><img src="assets/products/dune-buggy.jpg" alt=""><span>Cars</span></a>
-  <a href="#shop" data-go="air"><img src="assets/products/camera-drone.jpg" alt=""><span>Drones &amp; planes</span></a>
-  <a href="#shop" data-go="water"><img src="assets/products/speed-boat.jpg" alt=""><span>Boats</span></a>
-  <a href="#shop" data-go="parts"><img src="assets/products/brushless-motor.jpg" alt=""><span>Parts</span></a>
+<section class="block first">
+  <div class="kinds">
+    <a href="#shop" data-go="camera" class="k-camera"><img src="assets/products/air-drone.jpg" alt="" loading="lazy"><span>Camera drones<small data-count="camera"></small></span></a>
+    <a href="#shop" data-go="fpv" class="k-fpv"><img src="assets/products/action-fpv.jpg" alt="" loading="lazy"><span>FPV drones<small data-count="fpv"></small></span></a>
+    <a href="#shop" data-go="parts" class="k-parts"><img src="assets/products/esc-35a.jpg" alt="" loading="lazy"><span>Parts<small data-count="parts"></small></span></a>
+  </div>
 </section>
 
 <section id="shop" class="shop">
-  <div class="shop-head"><h2>All products</h2>
-    <p>Tap any product for full details, what comes in the box, and its real size.</p></div>
+  <h2>Drones and parts</h2>
   <div class="tools">
     <div class="cats" role="group" aria-label="Category">
-      <button data-cat="all">All</button><button data-cat="cars">Cars</button><button data-cat="air">Air</button><button data-cat="water">Water</button><button data-cat="parts">Parts</button>
+      <button data-cat="all">All</button><button data-cat="camera">Camera drones</button><button data-cat="fpv">FPV drones</button><button data-cat="parts">Parts</button>
     </div>
-    <input id="q" type="search" placeholder="Search products" aria-label="Search products">
+    <input id="q" type="search" placeholder="Search" aria-label="Search products">
     <select id="sort" aria-label="Sort by"><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select>
   </div>
   <p class="status"><span id="count" role="status"></span> <button id="clear" data-clear class="link">Show all</button></p>
   <ul id="grid" class="grid"></ul>
-  <div id="empty" hidden><p>Nothing matches that. Try another word or category.</p><button class="btn dark" data-clear>Show all products</button></div>
+  <div id="empty" hidden><p>Nothing matches that. Try another word or category.</p><button class="btn" data-clear>Show all products</button></div>
 </section>
 
-<section id="track" class="lap">
-  <canvas id="ground" aria-hidden="true"></canvas>
-  <div id="hero-copy">
-    <h2>Take a lap</h2>
-    <p>A little track to play on while you decide.</p>
-    <div class="control">
-      <button id="stick" type="button" aria-label="Control stick. Drag it, or focus it and use the arrow keys, to drive the vehicle on the track."><span></span></button>
-      <div>
-        <p><span class="hint-key">Drag the stick or press W A S D.</span><span class="hint-touch">Drag the stick to drive.</span></p>
-        <fieldset><legend class="sr">Vehicle</legend>
-          <label><input type="radio" name="vehicle" value="car" checked><span>Buggy</span></label>
-          <label><input type="radio" name="vehicle" value="drone"><span>Drone</span></label>
-        </fieldset>
-      </div>
-    </div>
-  </div>
-  <canvas id="vehicles" aria-hidden="true"></canvas>
+<section class="block">
+  <h2>Build your own FPV drone</h2>
+  <p class="lead">Everything from the frame to the radio, in the order you need it.</p>
+  <ul id="build" class="rail"></ul>
 </section>
 
 <section id="how" class="how">
   <h2>How to order</h2>
   <ol>
-    <li><h3>Fill your cart</h3><p>Add what you want. The cart stays saved on your device.</p></li>
-    <li><h3>Send the order</h3><p>Enter your name, phone and address, then send us the order message.</p></li>
+    <li><h3>Choose a product</h3><p>Open it to see the full details, what comes in the box and its real size.</p></li>
+    <li><h3>Buy now or WhatsApp</h3><p>Fill in your address with Buy now, or go straight to a WhatsApp chat.</p></li>
     <li><h3>We confirm</h3><p>We reply with stock, delivery charge and payment before anything ships.</p></li>
   </ol>
 </section>
+
+<section class="talk">
+  <h2>Not sure which drone to get?</h2>
+  <p>Tell us your budget and what you want to film or fly. We will help you choose.</p>
+  <div class="actions"><a class="btn dark" data-wa="Hello RC Hub! Please help me choose a drone. My budget is: " target="_blank" rel="noopener">Ask on WhatsApp</a><a class="btn line" data-fb target="_blank" rel="noopener">Visit our Facebook page</a></div>
+</section>
 </main>
 
-<footer><img src="assets/mark.png" alt="" width="120" height="120" loading="lazy"><div><img src="assets/wordmark.png" alt="RC Hub" width="203" height="40" loading="lazy"><div id="contact"></div></div></footer>
+<footer><a class="logo" href="#top" aria-label="RC Hub, home"><img src="assets/mark.png" alt="" width="56" height="56" loading="lazy"><img class="word" src="assets/wordmark.png" alt="" width="152" height="30" loading="lazy"></a><div id="contact"></div></footer>
 
 <nav class="tabs" aria-label="Quick links">
-  <a href="#top"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg>Home</a>
-  <a href="#shop"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Shop</a>
-  <button type="button" id="tab-search"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>Search</button>
-  <button type="button" data-cart><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h3l2.4 11h10L21 7H7"/><circle cx="10" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>Cart<b data-n hidden>0</b></button>
+  <a href="#top"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg>Home</a>
+  <a href="#shop"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/></svg>Shop</a>
+  <button type="button" id="tab-search"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l5 5"/></svg>Search</button>
+  <a data-wa="Hello RC Hub!" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 2.500a9.500 9.500 0 0 0-8.200 14.300L2.500 21.500l4.800-1.250A9.500 9.500 0 1 0 12 2.500zm0 1.700a7.800 7.800 0 1 1-4 14.500l-.3-.2-2.850.75.76-2.780-.2-.3A7.800 7.800 0 0 1 12 4.200z"/><path fill="currentColor" d="M8.700 7.300c-.2 0-.5.1-.75.35-.25.27-.95.93-.95 2.260 0 1.330.97 2.620 1.100 2.800.14.18 1.900 3 4.680 4.100 2.310.92 2.780.74 3.280.69.500-.05 1.620-.66 1.850-1.300.23-.64.23-1.190.16-1.300-.07-.11-.25-.18-.52-.32-.27-.14-1.620-.8-1.870-.89-.25-.09-.43-.14-.61.14-.18.27-.7.89-.86 1.070-.16.18-.32.2-.59.07-.27-.14-1.150-.43-2.200-1.360-.81-.72-1.360-1.620-1.520-1.890-.16-.27-.02-.42.12-.56.12-.12.27-.32.41-.48.14-.16.18-.27.27-.45.09-.18.05-.34-.02-.48-.07-.14-.6-1.480-.84-2.020-.22-.5-.45-.43-.61-.44z"/></svg>WhatsApp</a>
 </nav>
 
-<dialog id="cart" aria-labelledby="cart-title">
-  <div class="cart-in">
-    <div class="cart-top"><h2 id="cart-title">Your cart</h2><button class="x" data-close aria-label="Close cart">×</button></div>
-    <div id="cart-empty"><p>Your cart is empty.</p><button id="browse" class="btn dark">Browse products</button></div>
-    <ul id="lines"></ul>
-    <form id="order">
-      <p class="sum"><span>Total</span><strong id="total"></strong></p><p class="small">Delivery charge is confirmed separately.</p>
-      <label>Name<input name="name" autocomplete="name" required></label>
-      <label>Phone<input name="phone" type="tel" autocomplete="tel" required pattern="[+0-9 \-]{8,}" title="Digits only, for example 01712345678"></label>
-      <label>Delivery address<textarea name="address" rows="2" autocomplete="street-address" required></textarea></label>
-      <button id="send" class="btn dark">Send order on WhatsApp</button><p id="send-note" class="small" role="status">Opens WhatsApp with your order filled in.</p><pre id="order-text" hidden></pre>
-    </form>
-  </div>
+<dialog id="checkout" aria-labelledby="checkout-title">
+  <form id="order">
+    <div class="sheet-top"><h2 id="checkout-title">Your order</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
+    <div id="line"></div>
+    <p class="sum"><span>Total</span><strong id="total"></strong></p>
+    <p class="small">Delivery charge is confirmed separately.</p>
+    <label>Name<input name="name" autocomplete="name" required></label>
+    <label>Phone<input name="phone" type="tel" autocomplete="tel" required pattern="[+0-9 \-]{8,}" title="Digits only, for example 01712345678"></label>
+    <label>Delivery address<textarea name="address" rows="3" autocomplete="street-address" required></textarea></label>
+    <button id="send" class="btn">Confirm order</button>
+    <p id="send-note" class="small" role="status">Opens WhatsApp with your order filled in. Press send there to finish.</p><pre id="order-text" hidden></pre>
+  </form>
 </dialog>
 <div id="toast" role="status"></div>
-<script src="js/products.js?v=3"></script><script src="js/art.js?v=3"></script><script src="js/drive.js?v=3"></script><script src="js/app.js?v=3"></script>
+<script src="js/products.js?v=6"></script><script src="js/art.js?v=6"></script><script src="js/app.js?v=6"></script>
 </body>
 </html>

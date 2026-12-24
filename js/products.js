@@ -12,113 +12,151 @@ const SHOP = {
   currency: "৳",
 };
 
+// Home page-er upore boro slider. id = nicher product-er id. Dark background-er photo shobcheye bhalo lage.
+const HERO = [
+  { id: "freestyle-fpv", image: "assets/hero-freestyle.jpg", line: "Flips, dives and close flying." },
+  { id: "camera-drone", image: "assets/hero-mini.jpg", line: "Fits in a pocket. Films from the sky." },
+  { id: "air-drone", image: "assets/hero-air.jpg", line: "A bigger camera that still folds flat." },
+];
+
+// "Build your own" row: ei parts gulo ei order-e dekhabe.
+const BUILD = ["fpv-frame", "brushless-motor", "esc-set", "propellers", "lipo-3s", "fpv-radio"];
+
 /* Notun product add korte ekta block copy kore edit korun.
-   id       unique, space chara
-   category cars | air | water | parts
-   runs     kothay chalano jay: indoor, road, rough, water, field  (parts-e [])
-   size     shobcheye lomba dik, millimetre-e (card-er grid ei map theke banano)
-   art      photo na thakle ei drawing: buggy truck drift drone racer plane boat
-            tx battery motor tyres charger
-   image    nijer photo dile, jemon "assets/products/buggy.jpg" (drawing-er bodole ashbe)
-   credit   photo-r credit, jemon { by, license, licenseUrl, source }. Nijer photo hole lagbe na
-   features / box / need   details page-er list: subidha, box-e ki ache, alada ki lagbe
-   stock    false dile "Out of stock"
+   id        unique, space chara
+   category  camera | fpv | parts
+   stock     false dile "Out of stock"
+   image     nijer photo, jemon "assets/products/notun.jpg" (4:3 hole bhalo)
+   credit    photo-r credit. Nijer photo hole puro credit ongsho-ta muche din
+   fly       kothay urano jay: indoor, field  (parts-e [])
+   size      shobcheye lomba dik, millimetre-e
+   art       "Real size" drawing: drone racer frame motor esc prop battery charger tx
    NICHER SHOB PRODUCT, DAM O SPEC SAMPLE. Nijer gulo boshan. */
 
 const PRODUCTS = [
-  { id: "dune-buggy", name: "Dune Buggy 4WD", category: "cars", price: 14500, runs: ["road", "rough"], size: 420,
-    art: "buggy", color: "#ff5a1f", image: "assets/products/dune-buggy.jpg", credit: {"by": "Swap2209", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:Powerdrift.jpg"}, stock: true, level: "Beginner",
-    about: "A quick all-rounder with long-travel suspension. Happy on grass, dirt and tarmac.",
-    specs: { Scale: "1/10", Drive: "4WD", Motor: "Brushed 540", Battery: "7.4V 2S", Radio: "2.4GHz, included" },
-    features: ["Oil-filled shocks on all four corners", "Sealed electronics shrug off splashes and wet grass", "Two speed modes, so a new driver can start slow", "Standard 1/10 parts, easy to repair and upgrade"],
-    box: ["Buggy, ready to run", "2.4GHz radio", "7.4V battery", "USB charger", "Wheel wrench"],
-    need: ["AA batteries for the radio"] },
-
-  { id: "rock-crawler", name: "Ridge Rock Crawler", category: "cars", price: 18900, runs: ["rough"], size: 480,
-    art: "truck", color: "#2563eb", image: "assets/products/rock-crawler.jpg", credit: {"by": "Andreas", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:RC_car_rock_crawler.jpg"}, stock: true, level: "Beginner",
-    about: "Slow, tall and stubborn. Locked axles and soft tyres pull it over rocks and roots.",
-    specs: { Scale: "1/10", Drive: "4WD, locked", Motor: "Brushed 550", Battery: "7.4V 2S", Radio: "2.4GHz, included" },
-    features: ["Locked front and rear axles keep all four wheels turning", "Low gearing for slow, exact control on steep climbs", "Soft, deep-tread tyres grip rock and roots", "High ground clearance under the chassis"],
-    box: ["Crawler, ready to run", "2.4GHz radio", "7.4V battery", "USB charger", "Hex tools"],
-    need: ["AA batteries for the radio"] },
-
-  { id: "drift-coupe", name: "Drift Coupe RWD", category: "cars", price: 16800, runs: ["indoor", "road"], size: 440,
-    art: "drift", color: "#f4f6f3", image: "assets/products/drift-coupe.jpg", credit: {"by": "Halo3000 at de.wikipedia", "license": "Public domain", "licenseUrl": "https://commons.wikimedia.org/wiki/File:RC-Drift-Wagen.jpg", "source": "https://commons.wikimedia.org/wiki/File:RC-Drift-Wagen.jpg"}, stock: true, level: "Intermediate",
-    about: "Hard tyres and a steering gyro make long, controlled slides on any smooth floor.",
-    specs: { Scale: "1/10", Drive: "RWD with gyro", Motor: "Brushless", Battery: "7.4V 2S", Radio: "2.4GHz, included" },
-    features: ["Steering gyro catches the slide for you", "Hard plastic tyres made to slip on smooth floors", "Adjustable camber and ride height", "Runs well in a hall, garage or clean car park"],
-    box: ["Car, ready to run", "2.4GHz radio", "7.4V battery", "Charger", "Spare drift tyres"],
-    need: ["AA batteries for the radio"] },
-
-  { id: "camera-drone", name: "Skyline Camera Drone", category: "air", price: 32500, runs: ["field"], size: 245,
-    art: "drone", color: "#e9ecef", image: "assets/products/camera-drone.jpg", credit: {"by": "SimonWaldherr", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:DJI_Mavic_Mini.jpg"}, stock: true, level: "Beginner",
-    about: "GPS hold and return-to-home keep it steady while you concentrate on the shot.",
-    specs: { Camera: "2.7K, 3-axis gimbal", "Flight time": "Up to 25 min", Positioning: "GPS", Battery: "Smart pack, included" },
+  { id: "camera-drone", name: "Skyline Mini", category: "camera", price: 32500, stock: true, level: "Beginner",
+    image: "assets/products/camera-drone.jpg", credit: {"by": "SimonWaldherr", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:DJI_Mavic_Mini.jpg"},
+    about: "A pocket-size camera drone that holds itself steady while you frame the shot.",
+    fly: ["field"], size: 245, art: "drone", color: "#e9ecef",
+    specs: {"Camera": "2.7K, 3-axis gimbal", "Flight time": "Up to 30 min", "Positioning": "GPS", "Battery": "Smart pack, included"},
     features: ["Holds its position by GPS when you let go of the sticks", "Returns to the take-off point on low battery or lost signal", "Gimbal smooths out wind and movement", "Arms fold down to fit in a small bag"],
     box: ["Drone", "Controller", "Smart battery", "Charging cable", "Spare propellers"],
     need: ["MicroSD card", "A phone for the live view"] },
 
-  { id: "fpv-racer", name: "Fiveinch FPV Racer", category: "air", price: 27900, runs: ["field"], size: 250,
-    art: "racer", color: "#57f04a", image: "assets/products/fpv-racer.jpg", credit: {"by": "Owen.zhang.airmind.co", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:1_MQ250.jpg"}, stock: true, level: "Expert",
-    about: "A carbon five-inch quad for freestyle and gates. Bring your own goggles and radio.",
-    specs: { Frame: "Carbon, 5 inch", Motors: "2306 brushless", Battery: "14.8V 4S, not included", Radio: "Not included" },
-    features: ["Carbon frame with arms you can replace one at a time", "Fast 2306 motors for freestyle and racing gates", "Low-latency video for goggles", "Open layout makes soldering and repairs simple"],
+  { id: "air-drone", name: "Horizon Air", category: "camera", price: 78000, stock: true, level: "Beginner",
+    image: "assets/products/air-drone.jpg", credit: {"by": "C.Stadler/Bwag", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:DJI_-_Drohne_Mavic_Air_2_(b).JPG"},
+    about: "A step up in camera and wind resistance, still small enough for a day bag.",
+    fly: ["field"], size: 300, art: "drone", color: "#8d949b",
+    specs: {"Camera": "4K, 3-axis gimbal", "Flight time": "Up to 34 min", "Positioning": "GPS", "Battery": "Smart pack, included"},
+    features: ["Larger sensor for cleaner evening footage", "Sensors warn you about obstacles in front and behind", "Follows a moving subject by itself", "Folds flat for travel"],
+    box: ["Drone", "Controller", "Smart battery", "Charger", "Spare propellers"],
+    need: ["MicroSD card", "A phone for the live view"] },
+
+  { id: "pro-drone", name: "Summit Pro", category: "camera", price: 185000, stock: true, level: "Intermediate",
+    image: "assets/products/pro-drone.jpg", credit: {"by": "C.Stadler/Bwag", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:DJI_-_Drohne_Mavic_4_Pro.JPG"},
+    about: "Several lenses on one gimbal, for paid shoots and serious landscape work.",
+    fly: ["field"], size: 390, art: "drone", color: "#6f767d",
+    specs: {"Camera": "Multi-lens, 3-axis gimbal", "Flight time": "Up to 45 min", "Positioning": "GPS", "Battery": "Smart pack, included"},
+    features: ["Wide and telephoto lenses without landing to swap", "Obstacle sensing in every direction", "Stays stable in stronger wind", "Long flights on one battery"],
+    box: ["Drone", "Controller", "Smart battery", "Charger", "Spare propellers", "Gimbal cover"],
+    need: ["Fast MicroSD card"] },
+
+  { id: "freestyle-fpv", name: "Bluefin Freestyle", category: "fpv", price: 34500, stock: true, level: "Expert",
+    image: "assets/products/freestyle-fpv.jpg", credit: {"by": "Lucasbosch", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0", "source": "https://commons.wikimedia.org/wiki/File:XLabs_Shrike_V2_200_mm_quadcopter_frame_with_components.jpg"},
+    about: "A carbon five-inch quad for flips, dives and close flying, with room for an action camera.",
+    fly: ["field"], size: 260, art: "racer", color: "#38a8e8",
+    specs: {"Frame": "Carbon, 5 inch", "Motors": "2306 brushless", "Battery": "14.8V 4S, not included", "Radio": "Not included"},
+    features: ["Mount on top for an action camera", "Arms can be replaced one at a time", "Strong brushless motors for quick climbs", "Open layout makes repairs simple"],
     box: ["Assembled quad", "Spare propellers", "Battery strap", "Antenna"],
     need: ["FPV goggles", "Radio and matching receiver", "4S LiPo battery and charger"] },
 
-  { id: "trainer-plane", name: "Highwing Trainer Plane", category: "air", price: 15900, runs: ["field"], size: 1000,
-    art: "plane", color: "#ffc61a", image: "assets/products/trainer-plane.jpg", credit: {"by": "Pedroluand2015", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:10%C2%BA_aeromodelo_gpsp_2013.jpg"}, stock: true, level: "Beginner",
-    about: "Light foam and a high wing give it a slow, forgiving glide. The right first plane.",
-    specs: { Wingspan: "1000 mm", Channels: "4", Material: "EPO foam", Battery: "11.1V 3S", Radio: "2.4GHz, included" },
-    features: ["High wing levels itself when you release the sticks", "Light foam survives rough first landings", "Wing comes off for transport", "Takes off by hand or from short grass"],
-    box: ["Airframe with motor and servos", "2.4GHz radio", "11.1V battery", "Charger", "Spare propeller"],
-    need: ["AA batteries for the radio", "An open field away from people"] },
+  { id: "fpv-racer", name: "Viper Racer", category: "fpv", price: 27900, stock: true, level: "Expert",
+    image: "assets/products/fpv-racer.jpg", credit: {"by": "Owen.zhang.airmind.co", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:1_MQ250.jpg"},
+    about: "A light, direct quad built for gates, laps and learning real FPV control.",
+    fly: ["field"], size: 250, art: "racer", color: "#57f04a",
+    specs: {"Frame": "250 mm class", "Motors": "Brushless", "Battery": "3S to 4S, not included", "Radio": "Not included"},
+    features: ["Low-latency video for goggles", "Low weight for sharp turns", "Standard parts, easy to repair", "Coloured propellers show which way it is facing"],
+    box: ["Assembled quad", "Spare propellers", "Battery strap", "Antenna"],
+    need: ["FPV goggles", "Radio and matching receiver", "LiPo battery and charger"] },
 
-  { id: "speed-boat", name: "Riptide Speed Boat", category: "water", price: 12800, runs: ["water"], size: 460,
-    art: "boat", color: "#e11d48", image: "assets/products/speed-boat.jpg", credit: {"by": "bill85704", "license": "CC BY 2.0", "licenseUrl": "https://creativecommons.org/licenses/by/2.0/", "source": "https://www.flickr.com/photos/48804373@N07/33891555184"}, stock: true, level: "Intermediate",
-    about: "A deep-V hull that rights itself after a flip, so you never have to swim for it.",
-    specs: { Hull: "Deep V, self-righting", Motor: "Brushless, water-cooled", Battery: "11.1V 3S", Radio: "2.4GHz, included" },
-    features: ["Turns itself upright after a flip", "Water-cooled motor for longer runs", "Double-sealed hatch keeps the electronics dry", "Motor stays off until the hull is in water"],
-    box: ["Boat, ready to run", "2.4GHz radio", "11.1V battery", "Charger", "Display stand"],
-    need: ["AA batteries for the radio"] },
+  { id: "action-fpv", name: "Meadow Cine FPV", category: "fpv", price: 38900, stock: true, level: "Intermediate",
+    image: "assets/products/action-fpv.jpg", credit: {"by": "Slakteriitis", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:REN_0894.jpg"},
+    about: "An FPV quad set up to carry an action camera and bring back smooth footage.",
+    fly: ["field"], size: 260, art: "racer", color: "#b04be0",
+    specs: {"Frame": "Carbon, 5 inch", "Motors": "Brushless", "Battery": "14.8V 4S, not included", "Radio": "Not included"},
+    features: ["Protective camera mount", "Long-range video antenna", "Tuned for smooth, slow turns", "Arms can be replaced one at a time"],
+    box: ["Assembled quad", "Camera mount", "Spare propellers", "Battery strap"],
+    need: ["Action camera", "FPV goggles", "Radio and matching receiver", "4S LiPo battery and charger"] },
 
-  { id: "radio-tx", name: "6-Channel Radio", category: "parts", price: 9800, runs: [], size: 190,
-    art: "tx", color: "#2b332d", image: "assets/products/radio-tx.jpg", credit: {"by": "Foma39", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0", "source": "https://commons.wikimedia.org/wiki/File:Tx_6channel.jpg"}, stock: true, level: "",
-    about: "One transmitter for cars, planes and quads, with memory for several models.",
-    specs: { Channels: "6", Band: "2.4GHz", Receiver: "Included", Power: "4 x AA" },
-    features: ["Stores settings for several models", "Clear screen for trims and model settings", "Assignable switches and dials", "Works for cars, planes, boats and quads"],
-    box: ["Radio", "Receiver", "Manual"],
-    need: ["4 AA batteries"] },
+  { id: "fpv-frame", name: "FPV Quad Frame", category: "parts", price: 3800, stock: true, level: "",
+    image: "assets/products/fpv-frame.jpg", credit: {"by": "Unknownlfcg", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:Qav400(1).jpg"},
+    about: "A two-deck frame with plenty of space for electronics. A good base for a first build.",
+    fly: [], size: 400, art: "frame", color: "#2b332d",
+    specs: {"Layout": "H frame", "Class": "400 mm", "Arms": "Replaceable", "Fits": "Standard motors and ESCs"},
+    features: ["Space between the plates for wiring", "Broken arms swap out with a few screws", "Battery and camera mounting slots"],
+    box: ["Frame plates", "4 arms", "Spacers and screws"],
+    need: ["Motors, ESCs and flight controller", "Hex driver"] },
 
-  { id: "lipo-3s", name: "LiPo Battery 3S 5200", category: "parts", price: 4200, runs: [], size: 138,
-    art: "battery", color: "#1fae3d", image: "assets/products/lipo-3s.jpg", credit: {"by": "RC Lipo battery", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0", "source": "https://commons.wikimedia.org/wiki/File:AGAC5200_60C_3S2P.jpg"}, stock: true, level: "",
-    about: "A hard-case pack for 1/10 cars and boats. Check your model's connector before ordering.",
-    specs: { Voltage: "11.1V", Capacity: "5200 mAh", Discharge: "60C", Connector: "T-plug" },
+  { id: "brushless-motor", name: "Brushless Outrunner Motor", category: "parts", price: 1450, stock: true, level: "",
+    image: "assets/products/brushless-motor.jpg", credit: {"by": "Віктор Ходєєв", "license": "Public domain", "licenseUrl": "https://commons.wikimedia.org/wiki/File:Bruchles_set.jpg", "source": "https://commons.wikimedia.org/wiki/File:Bruchles_set.jpg"},
+    about: "An efficient outrunner for larger quads. Sold singly, so order four for a full set.",
+    fly: [], size: 50, art: "motor", color: "#c8323c",
+    specs: {"Type": "Outrunner", "Speed": "1000 KV", "Shaft": "4 mm", "Input": "2S to 3S"},
+    features: ["Turns a large propeller without a gearbox", "Open can stays cool in flight", "No brushes to wear out"],
+    box: ["Motor", "Bullet connectors", "Mounting screws"],
+    need: ["An ESC for each motor", "Propellers"] },
+
+  { id: "esc-set", name: "ESC 12A, Set of 4", category: "parts", price: 2900, stock: true, level: "",
+    image: "assets/products/esc-set.jpg", credit: {"by": "Unknownlfcg", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:1-Pcs-BLHeli-12A-Brushless-High-Speed-ESC-OneShot125-2-4S-For-FPV-Quadcopter-Mini-Quadcopter(1).jpg"},
+    about: "Four small speed controllers for light quads, matched and ready to solder.",
+    fly: [], size: 45, art: "esc", color: "#c8323c",
+    specs: {"Current": "12A each", "Input": "2S to 4S", "Firmware": "BLHeli", "Quantity": "4"},
+    features: ["Small enough to sit on the arms", "Fast throttle response", "Matched set for even power"],
+    box: ["4 ESCs"],
+    need: ["Soldering iron", "Heat-shrink tube"] },
+
+  { id: "esc-35a", name: "ESC 35A", category: "parts", price: 1250, stock: true, level: "",
+    image: "assets/products/esc-35a.jpg", credit: {"by": "Avsar Aras", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0", "source": "https://commons.wikimedia.org/wiki/File:ESC_35A.jpg"},
+    about: "A single speed controller for heavier quads and bigger motors.",
+    fly: [], size: 60, art: "esc", color: "#1d6fa5",
+    specs: {"Current": "35A", "Input": "2S to 6S", "Signal": "Servo lead", "Quantity": "1"},
+    features: ["Large capacitor keeps the power clean", "Thick wires for high current", "Standard servo plug"],
+    box: ["1 ESC with leads"],
+    need: ["Soldering iron", "Bullet connectors"] },
+
+  { id: "propellers", name: "Tri-blade Propellers, Set of 4", category: "parts", price: 450, stock: true, level: "",
+    image: "assets/products/propellers.jpg", credit: {"by": "Lucasbosch", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0", "source": "https://commons.wikimedia.org/wiki/File:XLabs_Shrike_V2_200_mm_quadcopter_frame_with_components.jpg"},
+    about: "Five-inch propellers with two clockwise and two counter-clockwise in each set.",
+    fly: [], size: 127, art: "prop", color: "#38a8e8",
+    specs: {"Diameter": "5 inch", "Blades": "3", "Hub": "5 mm", "Quantity": "4"},
+    features: ["Bends before it breaks", "Good grip in tight turns", "Bright colour is easy to spot in grass"],
+    box: ["2 clockwise propellers", "2 counter-clockwise propellers"],
+    need: ["8 mm nut driver"] },
+
+  { id: "lipo-3s", name: "LiPo Battery 3S 5200", category: "parts", price: 4200, stock: true, level: "",
+    image: "assets/products/lipo-3s.jpg", credit: {"by": "RC Lipo battery", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0", "source": "https://commons.wikimedia.org/wiki/File:AGAC5200_60C_3S2P.jpg"},
+    about: "A hard-case pack for larger quads. Check your connector before ordering.",
+    fly: [], size: 138, art: "battery", color: "#1fae3d",
+    specs: {"Voltage": "11.1V", "Capacity": "5200 mAh", "Discharge": "60C", "Connector": "T-plug"},
     features: ["Hard case protects the cells in a crash", "Balance lead for safe cell-by-cell charging", "Low resistance wires for steady power"],
     box: ["One battery pack"],
     need: ["A LiPo balance charger", "A fire-safe charging bag"] },
 
-  { id: "brushless-motor", name: "Brushless Outrunner Motor", category: "parts", price: 3400, runs: [], size: 50,
-    art: "motor", color: "#7c3aed", image: "assets/products/brushless-motor.jpg", credit: {"by": "Віктор Ходєєв", "license": "Public domain", "licenseUrl": "https://commons.wikimedia.org/wiki/File:Bruchles_set.jpg", "source": "https://commons.wikimedia.org/wiki/File:Bruchles_set.jpg"}, stock: true, level: "",
-    about: "A light, efficient outrunner for planes and gliders with a wingspan of about a metre.",
-    specs: { Type: "Outrunner", Speed: "1000 KV", Shaft: "4 mm", Input: "2S to 3S" },
-    features: ["Turns a large propeller without a gearbox", "Open can stays cool in flight", "No brushes to wear out"],
-    box: ["Motor", "Bullet connectors", "Mounting screws"],
-    need: ["A brushless speed controller (ESC)", "A propeller and adaptor"] },
-
-  { id: "offroad-tyres", name: "Off-road Tyre Set", category: "parts", price: 2600, runs: [], size: 190,
-    art: "tyres", color: "#ff8a1f", image: "assets/products/offroad-tyres.jpg", credit: {"by": "Andreas", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:RC_car_rock_crawler.jpg"}, stock: false, level: "",
-    about: "Four pre-glued wheels with a deep block tread for loose dirt and wet grass.",
-    specs: { Fits: "1/10 buggy", Hex: "12 mm", Diameter: "88 mm", Quantity: "4" },
-    features: ["Block tread digs into loose dirt", "Foam inserts hold their shape at speed", "Pre-glued, so you can bolt them straight on"],
-    box: ["4 wheels with tyres fitted"],
-    need: ["12 mm hex adaptors, if your car has none"] },
-
-  { id: "balance-charger", name: "Balance Charger 80W", category: "parts", price: 3900, runs: [], size: 135,
-    art: "charger", color: "#0ea5b7", image: "assets/products/balance-charger.jpg", credit: {"by": "Easymodel", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0", "source": "https://commons.wikimedia.org/wiki/File:Blc6s_1_600.jpg"}, stock: true, level: "",
-    about: "Charges LiPo and NiMH packs cell by cell and stops by itself when they are full.",
-    specs: { Output: "80 W", Cells: "1S to 6S LiPo", Input: "AC and DC", Display: "LCD" },
-    features: ["Balances each cell for a longer battery life", "Stops by itself when the pack is full", "Storage mode for batteries you will not use for a while", "Warns on wrong polarity and overheating"],
+  { id: "balance-charger", name: "Balance Charger 80W", category: "parts", price: 3900, stock: true, level: "",
+    image: "assets/products/balance-charger.jpg", credit: {"by": "Easymodel", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0", "source": "https://commons.wikimedia.org/wiki/File:Blc6s_1_600.jpg"},
+    about: "Charges LiPo packs cell by cell and stops by itself when they are full.",
+    fly: [], size: 135, art: "charger", color: "#0ea5b7",
+    specs: {"Output": "80 W", "Cells": "1S to 6S LiPo", "Input": "AC and DC", "Display": "LCD"},
+    features: ["Balances each cell for a longer battery life", "Storage mode for batteries you will not use for a while", "Warns on wrong polarity and overheating"],
     box: ["Charger", "Power cable", "Balance board", "Connector leads"],
     need: ["A fire-safe charging bag"] },
+
+  { id: "fpv-radio", name: "Compact FPV Radio", category: "parts", price: 5600, stock: true, level: "",
+    image: "assets/products/fpv-radio.jpg", credit: {"by": "SokilFPV", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:BetaFPV_LiteRadio_2.jpg"},
+    about: "A light gamepad-style radio that suits beginners and simulator practice.",
+    fly: [], size: 165, art: "tx", color: "#dfe4e0",
+    specs: {"Band": "2.4GHz", "Grip": "Gamepad style", "Charging": "USB", "Simulator": "Works over USB"},
+    features: ["Full-size stick movement in a small body", "Practise on a computer before you fly", "Rechargeable battery inside"],
+    box: ["Radio", "USB cable"],
+    need: ["A drone or receiver using the same protocol"] },
 ];

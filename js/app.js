@@ -6,7 +6,7 @@
 
   /* ---------- catalogue ---------- */
   const state = { cat: "all", q: "", sort: "featured" };
-  const RUN = { indoor: "indoors", road: "road", rough: "rough ground", water: "calm water", field: "open field" };
+  const RUN = { indoor: "indoors", field: "open field" };
   const url = p => `product.html?id=${encodeURIComponent(p.id)}`;
   const wa = text => `https://wa.me/${SHOP.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
   const pic = p => p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : ART(p.art, p.color);
@@ -15,11 +15,18 @@
   const list = (title, items) => items?.length ? `<section><h2>${title}</h2><ul>${items.map(x => `<li>${esc(x)}</li>`).join("")}</ul></section>` : "";
   const credit = c => c ? `<p class="credit">Photo for reference: <a href="${esc(c.source)}" target="_blank" rel="noopener">${esc(c.by)}</a>, <a href="${esc(c.licenseUrl)}" target="_blank" rel="noopener">${esc(c.license)}</a>, cropped</p>` : "";
 
+  const WA = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2.500a9.500 9.500 0 0 0-8.200 14.300L2.500 21.500l4.800-1.250A9.500 9.500 0 1 0 12 2.500zm0 1.700a7.800 7.800 0 1 1-4 14.500l-.3-.2-2.850.75.76-2.780-.2-.3A7.800 7.800 0 0 1 12 4.200z"/><path fill="currentColor" d="M8.700 7.300c-.2 0-.5.1-.75.35-.25.27-.95.93-.95 2.260 0 1.330.97 2.620 1.100 2.800.14.18 1.900 3 4.680 4.100 2.310.92 2.780.74 3.280.69.500-.05 1.620-.66 1.850-1.300.23-.64.23-1.190.16-1.300-.07-.11-.25-.18-.52-.32-.27-.14-1.620-.8-1.870-.89-.25-.09-.43-.14-.61.14-.18.27-.7.89-.86 1.070-.16.18-.32.2-.59.07-.27-.14-1.150-.43-2.200-1.360-.81-.72-1.360-1.620-1.520-1.890-.16-.27-.02-.42.12-.56.12-.12.27-.32.41-.48.14-.16.18-.27.27-.45.09-.18.05-.34-.02-.48-.07-.14-.6-1.480-.84-2.020-.22-.5-.45-.43-.61-.44z"/></svg>`;
+  const ask = (p, n = 1) => wa(`Hello RC Hub, I want to order:\n${n} x ${p.name}\nPrice: ${money(p.price * n)}\n${new URL(url(p), location.href).href}`);
+  const buttons = p => p.stock
+    ? `<button type="button" class="btn" data-buy="${esc(p.id)}">Buy now</button>${SHOP.whatsapp ? `<a class="btn ghost" data-order="${esc(p.id)}" href="${esc(ask(p))}" target="_blank" rel="noopener">${WA}<span>Order on WhatsApp</span></a>` : ""}`
+    : `<span class="sold">Out of stock</span>`;
+  const KIND = { camera: "Camera drone", fpv: "FPV drone", parts: "Part" };
   const card = p => `<li class="item${p.stock ? "" : " out"}">
     ${stage(p)}
     <h3><a href="${url(p)}">${esc(p.name)}</a></h3>
-    <p class="meta">${esc([p.level, p.size + " mm"].filter(Boolean).join(", "))}</p>
-    <div class="buy"><strong>${money(p.price)}</strong>${p.stock ? `<button class="add" data-add="${esc(p.id)}" aria-label="Add ${esc(p.name)} to cart">Add to cart</button>` : `<span class="sold">Out of stock</span>`}</div></li>`;
+    <p class="meta">${esc([KIND[p.category], p.level].filter(Boolean).join(", "))}</p>
+    <p class="price">${money(p.price)}</p>
+    <div class="acts">${p.stock ? `<button type="button" class="btn" data-buy="${esc(p.id)}">Buy now</button>${SHOP.whatsapp ? `<a class="round" data-order="${esc(p.id)}" href="${esc(ask(p))}" target="_blank" rel="noopener" aria-label="Order ${esc(p.name)} on WhatsApp" title="Order on WhatsApp">${WA}</a>` : ""}` : `<span class="sold">Out of stock</span>`}</div></li>`;
 
   function shown() {
     const q = state.q.trim().toLowerCase();
@@ -37,6 +44,20 @@
     $("#clear").hidden = !(state.q || state.cat !== "all");
     $$("[data-cat]").forEach(b => b.setAttribute("aria-pressed", b.dataset.cat === state.cat));
   }
+  function slider() {
+    const box = $("#slides"), dots = $("#dots"), items = HERO.map(s => ({ ...s, p: byId(s.id) })).filter(s => s.p);
+    box.innerHTML = items.map((s, i) => `<article class="slide"><img src="${esc(s.image)}" alt="${esc(s.p.name)}"${i ? ' loading="lazy"' : ' fetchpriority="high"'}>
+      <div class="slide-text"><p class="big">${esc(s.p.name)}</p><p class="line">${esc(s.line)}</p><p class="price">${money(s.p.price)}</p>
+      <div class="actions">${s.p.stock ? `<button type="button" class="btn" data-buy="${esc(s.id)}">Buy now</button>` : ""}<a class="btn quiet" href="${url(s.p)}">See details</a></div></div></article>`).join("");
+    dots.innerHTML = items.map((s, i) => `<button type="button" aria-label="Show ${esc(s.p.name)}"${i ? "" : ' aria-current="true"'}><i></i></button>`).join("");
+    const at = () => Math.round(box.scrollLeft / box.clientWidth), go = i => box.scrollTo({ left: i * box.clientWidth, behavior: "smooth" });
+    box.addEventListener("scroll", () => $$("button", dots).forEach((b, i) => i === at() ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")), { passive: true });
+    $$("button", dots).forEach((b, i) => b.addEventListener("click", () => go(i)));
+    // Moves by itself until the visitor touches it, and never when motion is reduced.
+    if (items.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setInterval(() => { if (!document.hidden && !$("dialog[open]") && scrollY < box.clientHeight / 2) go((at() + 1) % items.length); }, 5000);
+    for (const e of ["pointerdown", "wheel", "keydown", "focusin", "click"]) $("#top").addEventListener(e, () => clearInterval(t), { passive: true });
+  }
   if ($("#grid")) {
     $$("[data-cat]").forEach(b => b.addEventListener("click", () => { state.cat = b.dataset.cat; render(); }));
     $$("[data-go]").forEach(b => b.addEventListener("click", () => { Object.assign(state, { cat: b.dataset.go, q: "" }); $("#q").value = ""; render(); }));
@@ -44,6 +65,9 @@
     $("#q").addEventListener("input", e => { state.q = e.target.value; render(); });
     $("#sort").addEventListener("change", e => { state.sort = e.target.value; render(); });
     $$("[data-clear]").forEach(b => b.addEventListener("click", () => { Object.assign(state, { cat: "all", q: "" }); $("#q").value = ""; render(); }));
+    $$("[data-count]").forEach(s => { const n = PRODUCTS.filter(p => p.category === s.dataset.count).length; s.textContent = `${n} ${n === 1 ? "product" : "products"}`; });
+    $("#build").innerHTML = BUILD.map(byId).filter(Boolean).map(card).join("");
+    slider();
     // Links shared before products had their own page.
     const old = location.hash.match(/^#p\/(.+)$/);
     if (old) location.replace(url({ id: decodeURIComponent(old[1]) }));
@@ -51,7 +75,7 @@
   }
 
   /* ---------- product page ---------- */
-  const page = $("#product-page"), CATS = { cars: "Cars", air: "Drones and planes", water: "Boats", parts: "Parts" };
+  const page = $("#product-page"), CATS = { camera: "Camera drones", fpv: "FPV drones", parts: "Parts" };
   function renderProduct() {
     const p = byId(new URLSearchParams(location.search).get("id"));
     if (!p) {
@@ -60,9 +84,8 @@
     }
     document.title = `${p.name} | RC Hub`;
     $("meta[name=description]").content = p.about;
-    const specs = { ...(p.level && { Level: p.level }), ...(p.runs.length && { "Best on": p.runs.map(r => RUN[r]).join(", ").replace(/^./, c => c.toUpperCase()) }), ...p.specs, "Longest side": p.size + " mm" };
+    const specs = { ...(p.level && { Level: p.level }), ...(p.fly.length && { "Where to fly": p.fly.map(r => RUN[r]).join(", ").replace(/^./, c => c.toUpperCase()) }), ...p.specs, "Longest side": p.size + " mm" };
     const more = [...PRODUCTS.filter(x => x.category === p.category), ...PRODUCTS.filter(x => x.category !== p.category)].filter(x => x.id !== p.id && x.stock).slice(0, 4);
-    const ask = `Hello RC Hub, I have a question about ${p.name} (${money(p.price)}).`;
     page.innerHTML = `<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="index.html#shop">Shop</a><span>/</span><span>${CATS[p.category] || "Products"}</span></nav>
       <div class="detail">
         <div class="visual">${stage(p)}${credit(p.image && p.credit)}</div>
@@ -71,9 +94,9 @@
           <p class="price">${money(p.price)}</p>
           <p class="avail ${p.stock ? "yes" : "no"}">${p.stock ? "In stock" : "Out of stock"}</p>
           <p>${esc(p.about)}</p>
-          ${p.stock ? `<div class="buybar"><div class="qty" role="group" aria-label="Quantity"><button type="button" data-step="-1" aria-label="Decrease quantity">−</button><output id="qty">1</output><button type="button" data-step="1" aria-label="Increase quantity">+</button></div>
-            <button class="btn" data-add="${esc(p.id)}">Add to cart</button></div>` : ""}
-          <div class="extra">${SHOP.whatsapp ? `<a href="${esc(wa(ask))}" target="_blank" rel="noopener">Ask on WhatsApp</a>` : ""}<button type="button" id="share" class="link">Share this product</button></div>
+          ${p.stock ? `<div class="howmany"><span id="qty-label">Quantity</span><div class="qty" role="group" aria-labelledby="qty-label"><button type="button" data-step="-1" aria-label="Decrease quantity">−</button><output id="qty">1</output><button type="button" data-step="1" aria-label="Increase quantity">+</button></div></div>
+          <div class="buybar">${buttons(p)}</div>` : ""}
+          <button type="button" id="share" class="link">Share this product</button>
           ${list("Highlights", p.features)}
         </div>
       </div>
@@ -83,7 +106,7 @@
         ${p.image ? `<section><h2>Real size</h2><figure><div class="stage" style="--len:${+p.size}">${ART(p.art, p.color)}</div><figcaption><b>${p.size} mm on its longest side</b>Each square is 5 cm. The drawing shows size, not exact looks.</figcaption></figure></section>` : ""}
       </div>
       <section class="more"><h2>More from the shop</h2><ul class="grid">${more.map(card).join("")}</ul></section>`;
-    $$("[data-step]", page).forEach(b => b.addEventListener("click", () => { const o = $("#qty"); o.textContent = Math.max(1, Math.min(99, +o.textContent + +b.dataset.step)); }));
+    $$("[data-step]", page).forEach(b => b.addEventListener("click", () => { const o = $("#qty"); o.textContent = Math.max(1, Math.min(99, +o.textContent + +b.dataset.step)); const l = $(".buybar [data-order]"); if (l) l.href = ask(p, +o.textContent); }));
     $("#share").addEventListener("click", async () => {
       try {
         if (navigator.share) await navigator.share({ title: p.name, url: location.href });
@@ -92,46 +115,32 @@
     });
   }
 
-  /* ---------- cart ---------- */
-  const KEY = "rchub-cart";
-  let cart = {};
-  try { cart = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { }
-  for (const id in cart) if (!byId(id)?.stock || !(cart[id] > 0)) delete cart[id];
-  const cd = $("#cart"), form = $("#order");
-  const lines = () => Object.entries(cart).map(([id, n]) => ({ p: byId(id), n }));
-  const total = () => lines().reduce((s, l) => s + l.p.price * l.n, 0);
-
-  function saveCart() {
-    try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch { }
-    const n = lines().reduce((s, l) => s + l.n, 0);
-    $("#cart-n").textContent = n; $$("[data-n]").forEach(b => { b.textContent = n; b.hidden = !n; }); $("#open-cart").setAttribute("aria-label", `Open cart, ${n} ${n === 1 ? "item" : "items"}`);
-    $("#lines").innerHTML = lines().map(({ p, n }) => `<li><div class="thumb">${pic(p)}</div><div><b>${esc(p.name)}</b><span>${money(p.price * n)}</span></div>
-      <div class="qty"><button data-q="-1" data-id="${esc(p.id)}" aria-label="One less ${esc(p.name)}">−</button><output>${n}</output><button data-q="1" data-id="${esc(p.id)}" aria-label="One more ${esc(p.name)}">+</button></div></li>`).join("");
-    $("#total").textContent = money(total()); form.hidden = !n; $("#cart-empty").hidden = n > 0;
+  /* ---------- checkout ---------- */
+  const sheet = $("#checkout"), form = $("#order"), NOTE = $("#send-note").textContent;
+  let buying = null, count = 1, timer;
+  function showLine() {
+    const p = buying;
+    $("#line").innerHTML = `<div class="thumb">${pic(p)}</div><div><b>${esc(p.name)}</b><span>${money(p.price)}</span></div>
+      <div class="qty" role="group" aria-label="Quantity"><button type="button" data-q="-1" aria-label="Decrease quantity">−</button><output>${count}</output><button type="button" data-q="1" aria-label="Increase quantity">+</button></div>`;
+    $("#total").textContent = money(p.price * count);
   }
-  let timer;
   function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(timer); timer = setTimeout(() => el.classList.remove("on"), 2600); }
 
   document.addEventListener("click", e => {
-    const add = e.target.closest("[data-add]"), q = e.target.closest("[data-q]");
-    if (add) {
-      const p = byId(add.dataset.add), main = add.closest(".buybar"), n = main ? +$("#qty").textContent : 1;
-      cart[p.id] = Math.min(99, (cart[p.id] || 0) + n); saveCart();
-      if (main) cd.showModal(); else toast(`${p.name} added to cart`);
+    const buy = e.target.closest("[data-buy]"), q = e.target.closest("[data-q]");
+    if (buy) {
+      buying = byId(buy.dataset.buy); count = buy.closest(".buybar") ? +$("#qty").textContent : 1;
+      showLine(); $("#order-text").hidden = true; if (SHOP.whatsapp) $("#send-note").textContent = NOTE;
+      sheet.showModal(); sheet.scrollTop = 0;
     }
-    if (q) {
-      const { id } = q.dataset; cart[id] = Math.min(99, cart[id] + +q.dataset.q); if (cart[id] < 1) delete cart[id]; saveCart();
-      ($$("[data-q]").find(b => b.dataset.id === id && b.dataset.q === q.dataset.q) || $("[data-close]", cd)).focus();
-    }
-    if (e.target.closest("[data-close]") || e.target.matches("dialog")) e.target.closest("dialog").close();
+    if (q) { count = Math.max(1, Math.min(99, count + +q.dataset.q)); showLine(); $(`[data-q="${q.dataset.q}"]`).focus(); }
+    if (e.target.closest("[data-close]") || e.target === sheet) sheet.close();
   });
-  $("#open-cart").addEventListener("click", () => cd.showModal()); $("[data-cart]")?.addEventListener("click", () => cd.showModal());
-  $("#browse").addEventListener("click", () => { cd.close(); page ? location.assign("index.html#shop") : $("#shop").scrollIntoView(); });
 
   if (!SHOP.whatsapp) { $("#send").textContent = "Copy order"; $("#send-note").textContent = "Copies the order as text, ready to paste into a message."; }
   form.addEventListener("submit", async e => {
     e.preventDefault();
-    const f = new FormData(form), text = ["New order, RC Hub", "", ...lines().map(({ p, n }) => `${n} x ${p.name}: ${money(p.price * n)}`), "", `Total: ${money(total())} (without delivery)`, "",
+    const f = new FormData(form), text = ["New order, RC Hub", "", `${count} x ${buying.name}: ${money(buying.price * count)}`, "", `Total: ${money(buying.price * count)} (without delivery)`, "",
       `Name: ${f.get("name")}`, `Phone: ${f.get("phone")}`, `Address: ${f.get("address")}`].join("\n");
     if (SHOP.whatsapp) { open(wa(text), "_blank", "noopener"); return; }
     try { await navigator.clipboard.writeText(text); $("#send-note").textContent = "Order copied. Paste it into a message to us."; }
@@ -142,6 +151,7 @@
   const links = [SHOP.whatsapp && [`https://wa.me/${SHOP.whatsapp.replace(/\D/g, "")}`, "WhatsApp"], SHOP.phone && [`tel:${SHOP.phone.replace(/[^\d+]/g, "")}`, SHOP.phone], SHOP.facebook && [SHOP.facebook, "Facebook"]].filter(Boolean);
   $("#contact").innerHTML = links.map(([h, t]) => `<a href="${esc(h)}">${esc(t)}</a>`).join("") + (SHOP.address ? `<span>${esc(SHOP.address)}</span>` : "");
 
+  $$("[data-fb]").forEach(l => SHOP.facebook ? l.href = SHOP.facebook : l.hidden = true);
+  $$("[data-wa]").forEach(l => SHOP.whatsapp ? l.href = wa(l.dataset.wa) : l.hidden = true);
   if (page) renderProduct();
-  saveCart();
 })();

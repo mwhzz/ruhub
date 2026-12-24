@@ -16,6 +16,44 @@
   const credit = p => p.image && p.credit ? `<p class="credit">Photo for reference: ${by(p.credit)}${isCut(p.image) ? (p.photo ? ", background removed in the second photo" : ", background removed") : ""}</p>` : "";
   const list = (title, items) => items?.length ? `<section><h2>${title}</h2><ul>${items.map(x => `<li>${esc(x)}</li>`).join("")}</ul></section>` : "";
 
+  const starRow = n => `<span class="stars" role="img" aria-label="${n} out of 5 stars"><span style="width:${n * 20}%"></span></span>`;
+  const rating = p => { const r = p.reviews || []; return r.length ? { n: r.length, avg: Math.round(r.reduce((t, x) => t + x.stars, 0) / r.length * 10) / 10 } : null; };
+  const score = p => { const r = rating(p); return r ? `${starRow(r.avg)} ${r.avg} (${r.n})` : ""; };
+
+  // Turns a YouTube, Facebook or file link into something the page can play.
+  function videoOf(link) {
+    const yt = link.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/);
+    if (yt) return { yt: yt[1], tall: /\/shorts\//.test(link) };
+    if (/^https:\/\/([\w-]+\.)?(facebook\.com|fb\.watch)\//.test(link)) return { frame: `https://www.facebook.com/plugins/video.php?show_text=false&href=${encodeURIComponent(link)}`, tall: /\/reel\//.test(link) };
+    if (/\.(mp4|webm)$/i.test(link)) return { file: link };
+    return null;
+  }
+  const player = (v, name) => `<div class="video${v.tall ? " tall" : ""}">${v.file
+    ? `<video controls playsinline preload="metadata" src="${esc(v.file)}"></video>`
+    : v.frame ? `<iframe src="${esc(v.frame)}" title="Video of ${esc(name)}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>`
+    : `<button type="button" data-yt="${v.yt}" aria-label="Play video of ${esc(name)}"><img src="https://i.ytimg.com/vi/${v.yt}/hqdefault.jpg" alt="" loading="lazy"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M7 4.500v15l13-7.500z"/></svg></button>`}</div>`;
+  function videoSection(p) {
+    const list = [].concat(p.video || []).map(videoOf).filter(Boolean);
+    if (!list.length && !SHOP.whatsapp) return "";
+    return `<section id="video"><h2>Video</h2>${list.length ? `<div class="videos">${list.map(v => player(v, p.name)).join("")}</div>`
+      : `<div><p class="quiet">There is no video of this product yet. You can ask us for one on WhatsApp.</p><a class="btn ghost" href="${esc(wa(`Hello RC Hub, can you send me a video of ${p.name}?\n${new URL(url(p), location.href).href}`))}" target="_blank" rel="noopener">${WA}<span>Ask for a video</span></a></div>`}</section>`;
+  }
+  const day = d => { const x = new Date(`${d}T00:00`); return isNaN(x) ? "" : x.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }); };
+  function reviewSection(p) {
+    const r = rating(p);
+    return `<section id="reviews"><h2>Customer reviews</h2><div>
+      ${r ? `<p class="total"><b>${r.avg}</b>${starRow(r.avg)}<span>${r.n} ${r.n === 1 ? "review" : "reviews"}</span></p>
+      <ul class="said">${p.reviews.map(x => `<li><p class="who"><b>${esc(x.name)}</b>${x.date ? `<span>${day(x.date)}</span>` : ""}</p>${starRow(x.stars)}<p>${esc(x.text)}</p>${x.photo ? `<img src="${esc(x.photo)}" alt="Photo from ${esc(x.name)}" loading="lazy">` : ""}</li>`).join("")}</ul>`
+      : `<p class="quiet">No reviews yet. If you bought this from us, tell other buyers how it went.</p>`}
+      ${SHOP.whatsapp ? `<details><summary>Write a review</summary><form id="review">
+        <fieldset><legend>Your rating</legend><div class="pick">${[5, 4, 3, 2, 1].map(n => `<input type="radio" name="stars" id="s${n}" value="${n}" required><label for="s${n}" title="${n} out of 5"><span class="sr">${n} out of 5</span></label>`).join("")}</div></fieldset>
+        <label>Name<input name="name" autocomplete="name" required></label>
+        <label>Your review<textarea name="text" rows="4" required></textarea></label>
+        <button class="btn">Send review on WhatsApp</button>
+        <p class="small">We check that you bought it from us, then add your review here.</p></form></details>` : ""}
+    </div></section>`;
+  }
+
   const WA = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2.500a9.500 9.500 0 0 0-8.200 14.300L2.500 21.500l4.800-1.250A9.500 9.500 0 1 0 12 2.500zm0 1.700a7.800 7.800 0 1 1-4 14.500l-.3-.2-2.850.75.76-2.780-.2-.3A7.800 7.800 0 0 1 12 4.200z"/><path fill="currentColor" d="M8.700 7.300c-.2 0-.5.1-.75.35-.25.27-.95.93-.95 2.260 0 1.330.97 2.620 1.100 2.800.14.18 1.900 3 4.680 4.100 2.310.92 2.780.74 3.280.69.500-.05 1.620-.66 1.850-1.300.23-.64.23-1.190.16-1.300-.07-.11-.25-.18-.52-.32-.27-.14-1.620-.8-1.870-.89-.25-.09-.43-.14-.61.14-.18.27-.7.89-.86 1.070-.16.18-.32.2-.59.07-.27-.14-1.150-.43-2.200-1.360-.81-.72-1.360-1.620-1.520-1.890-.16-.27-.02-.42.12-.56.12-.12.27-.32.41-.48.14-.16.18-.27.27-.45.09-.18.05-.34-.02-.48-.07-.14-.6-1.480-.84-2.020-.22-.5-.45-.43-.61-.44z"/></svg>`;
   const ask = (p, n = 1) => wa(`Hello RC Hub, I want to order:\n${n} x ${p.name}\nPrice: ${money(p.price * n)}\n${new URL(url(p), location.href).href}`);
   const buttons = p => p.stock
@@ -26,6 +64,7 @@
     ${stage(p)}
     <div class="body"><h3><a href="${url(p)}">${esc(p.name)}</a></h3>
     <p class="meta">${esc(cat(p).one)}${p.level ? `<span>, ${esc(p.level)}</span>` : ""}</p>
+    ${rating(p) ? `<p class="rate">${score(p)}</p>` : ""}
     <p class="price">${money(p.price)}</p>
     <div class="acts">${p.stock ? `<button type="button" class="btn" data-buy="${esc(p.id)}">Buy now</button>${SHOP.whatsapp ? `<a class="round" data-order="${esc(p.id)}" href="${esc(ask(p))}" target="_blank" rel="noopener" aria-label="Order ${esc(p.name)} on WhatsApp" title="Order on WhatsApp">${WA}</a>` : ""}` : `<span class="sold">Out of stock</span>`}</div></div></li>`;
 
@@ -92,6 +131,7 @@
         <div class="info">
           <p class="kind">${esc(cat(p).one)}${p.level ? `, ${esc(p.level.toLowerCase())} level` : ""}</p>
           <h1>${esc(p.name)}</h1>
+          ${rating(p) ? `<a class="rate" href="#reviews">${score(p)}</a>` : ""}
           <p class="price">${money(p.price)}</p>
           <p class="avail ${p.stock ? "yes" : "no"}">${p.stock ? "In stock" : "Out of stock"}</p>
           <p>${esc(p.about)}</p>
@@ -102,16 +142,27 @@
         </div>
       </div>
       <div class="facts">
+        ${p.video?.length ? videoSection(p) : ""}
         ${list("Features", p.features)}
         <section><h2>Specifications</h2><dl>${specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></section>
         ${list("In the box", p.box)}
         ${list("You will also need", p.need)}
+        ${p.video?.length ? "" : videoSection(p)}
+        ${reviewSection(p)}
       </div>
       <section class="more"><h2>Other products</h2><ul class="grid">${more.map(card).join("")}</ul></section>`;
     const gallery = $(".gallery"), thumbs = $$("[data-shot]", page);
     thumbs.forEach((b, i) => b.addEventListener("click", () => gallery.scrollTo({ left: i * gallery.clientWidth })));
     gallery.addEventListener("scroll", () => { const n = Math.round(gallery.scrollLeft / gallery.clientWidth); thumbs.forEach((x, i) => x.setAttribute("aria-pressed", i === n)); }, { passive: true });
     $$("[data-step]", page).forEach(b => b.addEventListener("click", () => { const o = $("#qty"); o.textContent = Math.max(1, Math.min(99, +o.textContent + +b.dataset.step)); const l = $(".buybar [data-order]"); if (l) l.href = ask(p, +o.textContent); }));
+    $$("[data-yt]", page).forEach(b => b.addEventListener("click", () => {
+      b.outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&playsinline=1&rel=0" title="Video of ${esc(p.name)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+    }));
+    $("#review")?.addEventListener("submit", e => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      open(wa(`Review for ${p.name}\n\nRating: ${f.get("stars")} out of 5\nName: ${f.get("name")}\nReview: ${f.get("text")}`), "_blank", "noopener");
+    });
     $("#share").addEventListener("click", async () => {
       try {
         if (navigator.share) await navigator.share({ title: p.name, url: location.href });

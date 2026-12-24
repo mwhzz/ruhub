@@ -39,19 +39,21 @@
       : `<div><p class="quiet">There is no video of this product yet. You can ask us for one on WhatsApp.</p><a class="btn ghost" href="${esc(wa(`Hello RC Hub, can you send me a video of ${p.name}?\n${new URL(url(p), location.href).href}`))}" target="_blank" rel="noopener">${WA}<span>Ask for a video</span></a></div>`}</section>`;
   }
   const day = d => { const x = new Date(`${d}T00:00`); return isNaN(x) ? "" : x.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }); };
+  const WORDS = ["", "Bad", "Not good", "OK", "Good", "Very good"];
   function reviewSection(p) {
-    const r = rating(p);
-    return `<section id="reviews"><h2>Customer reviews</h2><div>
-      ${r ? `<p class="total"><b>${r.avg}</b>${starRow(r.avg)}<span>${r.n} ${r.n === 1 ? "review" : "reviews"}</span></p>
-      <ul class="said">${p.reviews.map(x => `<li><p class="who"><b>${esc(x.name)}</b>${x.date ? `<span>${day(x.date)}</span>` : ""}</p>${starRow(x.stars)}<p>${esc(x.text)}</p>${x.photo ? `<img src="${esc(x.photo)}" alt="Photo from ${esc(x.name)}" loading="lazy">` : ""}</li>`).join("")}</ul>`
-      : `<p class="quiet">No reviews yet. If you bought this from us, tell other buyers how it went.</p>`}
-      ${SHOP.whatsapp ? `<details><summary>Write a review</summary><form id="review">
-        <fieldset><legend>Your rating</legend><div class="pick">${[5, 4, 3, 2, 1].map(n => `<input type="radio" name="stars" id="s${n}" value="${n}" required><label for="s${n}" title="${n} out of 5"><span class="sr">${n} out of 5</span></label>`).join("")}</div></fieldset>
-        <label>Name<input name="name" autocomplete="name" required></label>
-        <label>Your review<textarea name="text" rows="4" required></textarea></label>
+    const r = rating(p), many = n => p.reviews.filter(x => x.stars === n).length;
+    if (!r && !SHOP.whatsapp) return "";
+    return `<section id="reviews" class="reviews"><div class="sum-up"><h2>Customer reviews</h2>
+      ${r ? `<p class="total"><b>${r.avg}</b><span>${starRow(r.avg)}<br>${r.n} ${r.n === 1 ? "review" : "reviews"}</span></p>
+      <ul class="bars">${[5, 4, 3, 2, 1].map(n => `<li><span>${n} star</span><i><i style="width:${many(n) / r.n * 100}%"></i></i><span>${many(n)}</span></li>`).join("")}</ul>`
+      : `<p>No reviews yet for the ${esc(p.name)}.</p>`}</div>
+      <div>${r ? `<ul class="said">${p.reviews.map(x => `<li>${starRow(x.stars)}<p>${esc(x.text)}</p>${x.photo ? `<img src="${esc(x.photo)}" alt="Photo from ${esc(x.name)}" loading="lazy">` : ""}<p class="who"><b>${esc(x.name)}</b>${x.date ? day(x.date) : ""}</p></li>`).join("")}</ul>` : ""}
+      ${SHOP.whatsapp ? `<form id="review"><div class="ask">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : ""}<div><h3>Did you buy this from us?</h3><p>Tap a star to rate it.</p></div></div>
+        <fieldset><legend class="sr">Your rating</legend><div class="pick">${[5, 4, 3, 2, 1].map(n => `<input type="radio" name="stars" id="s${n}" value="${n}" required><label for="s${n}" title="${WORDS[n]}"><span class="sr">${n} out of 5, ${WORDS[n]}</span></label>`).join("")}</div><output id="word"></output></fieldset>
+        <div id="rest" hidden><label>Name<input name="name" autocomplete="name" required></label>
+        <label>How was it?<textarea name="text" rows="4" required></textarea></label>
         <button class="btn">Send review on WhatsApp</button>
-        <p class="small">We check that you bought it from us, then add your review here.</p></form></details>` : ""}
-    </div></section>`;
+        <p class="small">We check your order, then add your review to this page.</p></div></form>` : ""}</div></section>`;
   }
 
   const WA = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2.500a9.500 9.500 0 0 0-8.200 14.300L2.500 21.500l4.800-1.250A9.500 9.500 0 1 0 12 2.500zm0 1.700a7.800 7.800 0 1 1-4 14.500l-.3-.2-2.850.75.76-2.780-.2-.3A7.800 7.800 0 0 1 12 4.200z"/><path fill="currentColor" d="M8.700 7.300c-.2 0-.5.1-.75.35-.25.27-.95.93-.95 2.260 0 1.330.97 2.620 1.100 2.800.14.18 1.900 3 4.680 4.100 2.310.92 2.780.74 3.280.69.500-.05 1.620-.66 1.850-1.300.23-.64.23-1.190.16-1.300-.07-.11-.25-.18-.52-.32-.27-.14-1.620-.8-1.870-.89-.25-.09-.43-.14-.61.14-.18.27-.7.89-.86 1.070-.16.18-.32.2-.59.07-.27-.14-1.150-.43-2.200-1.360-.81-.72-1.360-1.620-1.520-1.890-.16-.27-.02-.42.12-.56.12-.12.27-.32.41-.48.14-.16.18-.27.27-.45.09-.18.05-.34-.02-.48-.07-.14-.6-1.480-.84-2.020-.22-.5-.45-.43-.61-.44z"/></svg>`;
@@ -90,10 +92,22 @@
   if ($("#grid")) {
     $("#kinds").innerHTML = CATEGORIES.map(c => `<button type="button" data-go="${esc(c.id)}" aria-label="${esc(c.name)}"><i><img src="${esc(byId(c.pic)?.image || "")}" alt=""></i><span class="full">${esc(c.name)}</span><span class="short">${esc(c.short)}</span></button>`).join("");
     $("#cats").innerHTML = [{ id: "all", name: "All" }, ...CATEGORIES].map(c => `<button type="button" data-cat="${esc(c.id)}">${esc(c.name)}</button>`).join("");
-    const top = byId(HERO.id), drones = PRODUCTS.filter(p => ["camera", "fpv"].includes(p.category) && p.stock);
-    $("#hero-img").innerHTML = `<a${top ? ` href="${url(top)}"` : ""}><picture>${HERO.phone ? `<source media="(max-width:700px)" srcset="${esc(HERO.phone)}">` : ""}<img src="${esc(HERO.image)}" alt="${esc(top?.name || "Drone")} in flight" fetchpriority="high"></picture></a>${top?.credit ? `<figcaption>Photo: ${by(top.credit)}, edited</figcaption>` : ""}`;
+    const heroes = HERO.map(x => ({ ...x, p: byId(x.id) })).filter(x => x.p);
+    const show = n => {
+      const { p, image } = heroes[n];
+      $("#spot").innerHTML = `<p class="name" aria-hidden="true">${esc(p.name).split(" ").map(x => `<span>${x}</span>`).join(" ")}</p>
+        <a class="fly" href="${url(p)}"><img src="${esc(image)}" alt="${esc(p.name)}" fetchpriority="high"></a>
+        <div class="pitch"><p><b>${money(p.price)}</b>${esc(p.about)}</p><div class="actions">${p.stock ? `<button type="button" class="btn" data-buy="${esc(p.id)}">Buy now</button>` : ""}<a class="btn ghost" href="${url(p)}">See details</a></div></div>
+        ${p.credit ? `<p class="by">Photo: ${by(p.credit)}, background removed</p>` : ""}`;
+      $$("#picks button").forEach((b, i) => b.setAttribute("aria-pressed", i === n));
+    };
+    if (heroes.length) {
+      $("#picks").innerHTML = heroes.map(({ p }, i) => `<button type="button" data-pick="${i}"><img src="${esc(p.image)}" alt=""><span><b>${esc(p.name)}</b>${money(p.price)}</span></button>`).join("");
+      $$("[data-pick]").forEach(b => b.addEventListener("click", () => show(+b.dataset.pick)));
+      show(0);
+      addEventListener("load", () => heroes.slice(1).forEach(x => { new Image().src = x.image; }));
+    }
     $$("[data-credit]").forEach(e => { const c = byId(e.dataset.credit)?.credit; if (c) e.innerHTML = `Photo: ${by(c)}`; else e.remove(); });
-    if (drones.length) $("#from").textContent = money(Math.min(...drones.map(p => p.price))); else $("#from").parentNode.textContent = "Shop drones";
     $$("[data-cat]").forEach(b => b.addEventListener("click", () => { state.cat = b.dataset.cat; render(); if ($("#cats").getBoundingClientRect().top <= $("header").offsetHeight + 1) $(".status").scrollIntoView(); }));
     $$("#kinds [data-go]").forEach(b => b.addEventListener("click", () => { Object.assign(state, { cat: b.dataset.go, q: "" }); $("#q").value = ""; render(); $("#shop").scrollIntoView(); }));
     // Highlight Home or Shop in the bottom menu as the page scrolls.
@@ -148,8 +162,8 @@
         ${list("In the box", p.box)}
         ${list("You will also need", p.need)}
         ${p.video?.length ? "" : videoSection(p)}
-        ${reviewSection(p)}
       </div>
+      ${reviewSection(p)}
       <section class="more"><h2>Other products</h2><ul class="grid">${more.map(card).join("")}</ul></section>`;
     const gallery = $(".gallery"), thumbs = $$("[data-shot]", page);
     thumbs.forEach((b, i) => b.addEventListener("click", () => gallery.scrollTo({ left: i * gallery.clientWidth })));
@@ -158,6 +172,7 @@
     $$("[data-yt]", page).forEach(b => b.addEventListener("click", () => {
       b.outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&playsinline=1&rel=0" title="Video of ${esc(p.name)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
     }));
+    $("#review")?.addEventListener("change", e => { if (e.target.name === "stars") { $("#rest").hidden = false; $("#word").textContent = WORDS[e.target.value]; } });
     $("#review")?.addEventListener("submit", e => {
       e.preventDefault();
       const f = new FormData(e.target);

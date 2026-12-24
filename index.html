@@ -10,7 +10,7 @@
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..600&family=Anek+Bangla:wght@400..700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=13">
+<link rel="stylesheet" href="css/style.css?v=14">
 </head>
 <body>
 <a class="skip" href="#shop">Skip to products</a>
@@ -23,11 +23,8 @@
 <main>
 <section id="top" class="hero">
   <h1>Camera drones, FPV drones and spare parts</h1>
-  <figure class="shot" id="hero-img"></figure>
-  <div class="hero-bar">
-    <p>Order here or on WhatsApp. We confirm stock, delivery charge and payment with you before we ship.</p>
-    <div class="actions"><a class="btn" href="#shop">Shop drones from<span id="from"></span></a><a class="btn ghost" data-wa="Hello RC Hub!" target="_blank" rel="noopener">Ask on WhatsApp</a></div>
-  </div>
+  <div id="spot" aria-live="polite"></div>
+  <div id="picks" class="picks" role="group" aria-label="Choose a drone"></div>
 </section>
 
 <div class="kinds" id="kinds" role="group" aria-label="Categories"></div>
@@ -91,6 +88,6 @@
   </form>
 </dialog>
 <div id="toast" role="status"></div>
-<script src="js/products.js?v=13"></script><script src="js/app.js?v=13"></script>
+<script src="js/products.js?v=14"></script><script src="js/app.js?v=14"></script>
 </body>
 </html>

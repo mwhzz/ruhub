@@ -12,8 +12,13 @@ const SHOP = {
   currency: "৳",
 };
 
-// Home page-er boro photo. id = photo-te je product ta ache. phone = phone-er jonno lomba photo (upore lekhar jayga rakhben).
-const HERO = { id: "pro-drone", image: "assets/photos/hero.jpg", phone: "assets/photos/hero-phone.jpg" };
+// Home page-er upore boro kore je drone gulo dekhabe (2 theke 4 ta). id = nicher product-er id,
+// image = background chara boro photo (PNG/WebP, 1500px ba beshi chowra).
+const HERO = [
+  { id: "pro-drone", image: "assets/hero/pro-drone.webp" },
+  { id: "camera-drone", image: "assets/hero/camera-drone.webp" },
+  { id: "freestyle-fpv", image: "assets/hero/freestyle-fpv.webp" },
+];
 
 // "Build your own" row: ei parts gulo ei order-e dekhabe.
 const BUILD = ["fpv-frame", "esc-set", "propellers", "lipo-3s", "balance-charger", "fpv-radio"];

@@ -25,7 +25,7 @@
   const card = p => `<li class="item${p.stock ? "" : " out"}">
     ${stage(p)}
     <h3><a href="${url(p)}">${esc(p.name)}</a></h3>
-    <p class="meta">${esc([cat(p).one, p.level].filter(Boolean).join(", "))}</p>
+    <p class="meta">${esc(cat(p).one)}${p.level ? `<span>, ${esc(p.level)}</span>` : ""}</p>
     <p class="price">${money(p.price)}</p>
     <div class="acts">${p.stock ? `<button type="button" class="btn" data-buy="${esc(p.id)}">Buy now</button>${SHOP.whatsapp ? `<a class="round" data-order="${esc(p.id)}" href="${esc(ask(p))}" target="_blank" rel="noopener" aria-label="Order ${esc(p.name)} on WhatsApp" title="Order on WhatsApp">${WA}</a>` : ""}` : `<span class="sold">Out of stock</span>`}</div></li>`;
 
@@ -45,15 +45,17 @@
     $("#clear").hidden = !(state.q || state.cat !== "all");
     $$("[data-cat]").forEach(b => b.setAttribute("aria-pressed", b.dataset.cat === state.cat));
     $$("#kinds [data-go]").forEach(b => b.setAttribute("aria-pressed", b.dataset.go === state.cat));
+    const row = $("#cats"), on = $("[aria-pressed=true]", row);
+    if (on) row.scrollTo({ left: on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2 });
   }
   if ($("#grid")) {
-    $("#kinds").innerHTML = CATEGORIES.map(c => `<button type="button" data-go="${esc(c.id)}" aria-label="${esc(c.name)}"><i><img src="${esc(byId(c.pic)?.image || "")}" alt=""></i>${esc(c.name)}</button>`).join("");
+    $("#kinds").innerHTML = CATEGORIES.map(c => `<button type="button" data-go="${esc(c.id)}" aria-label="${esc(c.name)}"><i><img src="${esc(byId(c.pic)?.image || "")}" alt=""></i><span class="full">${esc(c.name)}</span><span class="short">${esc(c.short)}</span></button>`).join("");
     $("#cats").innerHTML = [{ id: "all", name: "All" }, ...CATEGORIES].map(c => `<button type="button" data-cat="${esc(c.id)}">${esc(c.name)}</button>`).join("");
     const top = byId(HERO.id), drones = PRODUCTS.filter(p => ["camera", "fpv"].includes(p.category) && p.stock);
     $("#hero-img").innerHTML = `<a${top ? ` href="${url(top)}"` : ""}><img src="${esc(HERO.image)}" alt="${esc(top?.name || "Drone")} in flight" fetchpriority="high"></a>${top?.credit ? `<figcaption>Photo: ${by(top.credit)}</figcaption>` : ""}`;
     $$("[data-credit]").forEach(e => { const c = byId(e.dataset.credit)?.credit; if (c) e.innerHTML = `Photo: ${by(c)}`; else e.remove(); });
     if (drones.length) $("#from").textContent = money(Math.min(...drones.map(p => p.price))); else $("#from").parentNode.textContent = "Shop drones";
-    $$("[data-cat]").forEach(b => b.addEventListener("click", () => { state.cat = b.dataset.cat; render(); }));
+    $$("[data-cat]").forEach(b => b.addEventListener("click", () => { state.cat = b.dataset.cat; render(); if ($("#cats").getBoundingClientRect().top <= $("header").offsetHeight + 1) $(".status").scrollIntoView(); }));
     $$("#kinds [data-go]").forEach(b => b.addEventListener("click", () => { Object.assign(state, { cat: b.dataset.go, q: "" }); $("#q").value = ""; render(); $("#shop").scrollIntoView(); }));
     // Highlight Home or Shop in the bottom menu as the page scrolls.
     const tabs = $$(".tabs a").slice(0, 2);
@@ -86,7 +88,7 @@
     const more = [...PRODUCTS.filter(x => x.category === p.category), ...PRODUCTS.filter(x => x.category !== p.category)].filter(x => x.id !== p.id && x.stock).slice(0, 4);
     page.innerHTML = `<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="index.html#shop">Shop</a><span>/</span><span>${esc(cat(p).name)}</span></nav>
       <div class="detail">
-        <div class="visual">${stage({ ...p, image: shots[0] })}${shots.length > 1 ? `<div class="thumbs" role="group" aria-label="Photos">${shots.map((s, i) => `<button type="button" class="${isCut(s) ? "cut" : ""}" data-shot="${esc(s)}" aria-pressed="${!i}" aria-label="Photo ${i + 1}"><img src="${esc(s)}" alt=""></button>`).join("")}</div>` : ""}${credit(p)}</div>
+        <div class="visual"><div class="gallery"${shots.length > 1 ? ` tabindex="0" role="group" aria-label="Photos of ${esc(p.name)}"` : ""}>${(shots.length ? shots : [""]).map(s => stage({ ...p, image: s })).join("")}</div>${shots.length > 1 ? `<div class="thumbs" role="group" aria-label="Photos">${shots.map((s, i) => `<button type="button" class="${isCut(s) ? "cut" : ""}" data-shot="${esc(s)}" aria-pressed="${!i}" aria-label="Photo ${i + 1}"><img src="${esc(s)}" alt=""></button>`).join("")}</div>` : ""}${credit(p)}</div>
         <div class="info">
           <h1>${esc(p.name)}</h1>
           <p class="price">${money(p.price)}</p>
@@ -103,11 +105,9 @@
         <div>${list("In the box", p.box)}${list("You will also need", p.need)}</div>
       </div>
       <section class="more"><h2>Other products</h2><ul class="grid">${more.map(card).join("")}</ul></section>`;
-    $$("[data-shot]", page).forEach(b => b.addEventListener("click", () => {
-      const main = $(".visual .stage");
-      main.classList.toggle("cut", isCut(b.dataset.shot)); $("img", main).src = b.dataset.shot;
-      $$("[data-shot]", page).forEach(x => x.setAttribute("aria-pressed", x === b));
-    }));
+    const gallery = $(".gallery"), thumbs = $$("[data-shot]", page);
+    thumbs.forEach((b, i) => b.addEventListener("click", () => gallery.scrollTo({ left: i * gallery.clientWidth })));
+    gallery.addEventListener("scroll", () => { const n = Math.round(gallery.scrollLeft / gallery.clientWidth); thumbs.forEach((x, i) => x.setAttribute("aria-pressed", i === n)); }, { passive: true });
     $$("[data-step]", page).forEach(b => b.addEventListener("click", () => { const o = $("#qty"); o.textContent = Math.max(1, Math.min(99, +o.textContent + +b.dataset.step)); const l = $(".buybar [data-order]"); if (l) l.href = ask(p, +o.textContent); }));
     $("#share").addEventListener("click", async () => {
       try {

@@ -26,12 +26,12 @@ header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:28px
 header nav{display:flex;gap:28px}header nav a{text-decoration:none;padding:10px 0;font-weight:500}header nav a:hover{text-decoration:underline;text-underline-offset:4px}
 .chat{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:500;text-decoration:none}.chat svg{color:var(--wa)}.chat:hover{text-decoration:underline;text-underline-offset:4px}
 
-.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);background:var(--tile)}
-.hero-text{align-self:center;padding:40px clamp(24px,3.500vw,56px) 40px var(--pad)}
-.hero h1{font-size:clamp(2.100rem,3.500vw,3.250rem);line-height:1.1;letter-spacing:-.025em}
-.hero .btn{gap:.3em}.hero-text p{margin:18px 0 28px;color:var(--soft);font-size:1.0625rem;max-width:36ch}
+.hero{position:relative}
+.hero h1{position:absolute;z-index:1;left:0;right:0;top:clamp(28px,3.600vw,64px);padding:0 16px;text-align:center;font-size:clamp(2.100rem,4.300vw,5rem);line-height:1.05;letter-spacing:-.035em;pointer-events:none}
+.hero-bar{display:flex;align-items:center;justify-content:space-between;gap:24px 48px;padding:24px var(--pad);border-bottom:1px solid var(--line)}
+.hero-bar p{font-size:1.125rem;line-height:1.45;max-width:46ch;text-wrap:pretty}.hero-bar .actions{grid-area:auto;flex:none;flex-wrap:nowrap}.hero-bar .btn{gap:.3em;min-height:54px}
 .shot{position:relative;min-width:0}.shot img{display:block;width:100%;height:100%;object-fit:cover}
-.hero .shot{height:clamp(420px,44vw,640px)}.shot>a{display:block;height:100%}
+.hero .shot{height:clamp(440px,min(56vw,100svh - 172px),1000px)}.hero .shot img{object-position:50% 0}.shot>a{display:block;height:100%}
 .shot figcaption{font-size:.8125rem;color:var(--soft)}
 .shot figcaption{position:absolute;right:0;bottom:0;padding:5px 10px;background:#fff}
 
@@ -121,7 +121,8 @@ dialog{border:0;padding:0;color:var(--ink);background:#fff}dialog::backdrop{back
   body{padding-bottom:calc(62px + env(safe-area-inset-bottom))}html{scroll-padding-top:68px}
   h2{font-size:1.375rem}
   header{height:60px}header .logo img:first-child{width:34px;height:34px}header .word{width:100px}header nav{display:none}
-  .hero{grid-template-columns:minmax(0,1fr);background:#fff}.hero .shot{order:-1;height:auto;aspect-ratio:1.300}.hero-text{padding:20px var(--pad) 0}.hero h1{font-size:clamp(1.750rem,8.200vw,2.750rem);line-height:1.08}.hero-text p{text-wrap:pretty;max-width:none;margin:10px 0 16px;font-size:1rem;line-height:1.5}.hero .btn{width:100%;min-height:54px;font-size:1.0625rem}
+  .hero .shot{height:auto;aspect-ratio:2}
+  .hero-bar{display:block;padding:18px var(--pad) 0;border:0}.hero-bar p{font-size:1rem;margin-bottom:14px;color:var(--soft)}.hero-bar .actions{display:grid;grid-template-columns:3fr 2fr;gap:8px;margin:0}.hero-bar .btn{padding:8px 10px;font-size:.9375rem}
   .shot figcaption{padding:3px 8px;font-size:.6875rem}
   .full{display:none}.short{display:inline}.kinds{display:flex;gap:10px;padding-top:24px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-inline:var(--pad)}.kinds::-webkit-scrollbar{display:none}.kinds button{flex:0 0 27.500%;scroll-snap-align:start;font-size:.875rem}.kinds i{margin-bottom:8px;aspect-ratio:1;border-radius:6px}
   .shop{padding-top:40px}.tools{flex-wrap:wrap;gap:8px}.tools h2{width:100%;margin-bottom:4px}.find{flex:1 1 0}.tools select{flex:0 0 128px}
@@ -141,4 +142,5 @@ dialog{border:0;padding:0;color:var(--ink);background:#fff}dialog::backdrop{back
   .on-product .buybar{position:fixed;left:0;right:0;bottom:0;z-index:9;grid-template-columns:2fr 3fr;gap:8px;padding:8px var(--pad) calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}.on-product .buybar .btn{min-height:48px}
   #checkout{width:100vw}#order{padding:14px var(--pad) 30px}
 }
+@media (max-width:700px){.hero h1{top:clamp(24px,7vw,56px);font-size:clamp(2.100rem,10.200vw,4.250rem);line-height:1}.hero .shot{aspect-ratio:1/1.120}.hero-bar .actions{grid-template-columns:1fr}.hero-bar .btn{font-size:1.0625rem}.hero-bar .ghost{display:none}}
 @media (max-width:360px){.buybar .btn{font-size:.9375rem;padding:8px}}

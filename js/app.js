@@ -52,7 +52,7 @@
     $("#kinds").innerHTML = CATEGORIES.map(c => `<button type="button" data-go="${esc(c.id)}" aria-label="${esc(c.name)}"><i><img src="${esc(byId(c.pic)?.image || "")}" alt=""></i><span class="full">${esc(c.name)}</span><span class="short">${esc(c.short)}</span></button>`).join("");
     $("#cats").innerHTML = [{ id: "all", name: "All" }, ...CATEGORIES].map(c => `<button type="button" data-cat="${esc(c.id)}">${esc(c.name)}</button>`).join("");
     const top = byId(HERO.id), drones = PRODUCTS.filter(p => ["camera", "fpv"].includes(p.category) && p.stock);
-    $("#hero-img").innerHTML = `<a${top ? ` href="${url(top)}"` : ""}><img src="${esc(HERO.image)}" alt="${esc(top?.name || "Drone")} in flight" fetchpriority="high"></a>${top?.credit ? `<figcaption>Photo: ${by(top.credit)}</figcaption>` : ""}`;
+    $("#hero-img").innerHTML = `<a${top ? ` href="${url(top)}"` : ""}><picture>${HERO.phone ? `<source media="(max-width:700px)" srcset="${esc(HERO.phone)}">` : ""}<img src="${esc(HERO.image)}" alt="${esc(top?.name || "Drone")} in flight" fetchpriority="high"></picture></a>${top?.credit ? `<figcaption>Photo: ${by(top.credit)}, edited</figcaption>` : ""}`;
     $$("[data-credit]").forEach(e => { const c = byId(e.dataset.credit)?.credit; if (c) e.innerHTML = `Photo: ${by(c)}`; else e.remove(); });
     if (drones.length) $("#from").textContent = money(Math.min(...drones.map(p => p.price))); else $("#from").parentNode.textContent = "Shop drones";
     $$("[data-cat]").forEach(b => b.addEventListener("click", () => { state.cat = b.dataset.cat; render(); if ($("#cats").getBoundingClientRect().top <= $("header").offsetHeight + 1) $(".status").scrollIntoView(); }));

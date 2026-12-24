@@ -5,7 +5,7 @@
 const SHOP = {
   // WhatsApp number, country code shoho, + ba space chara. Example: "8801712345678"
   // Faka thakle checkout-e "Copy order" button dekhabe.
-  whatsapp: "",
+  whatsapp: "8801970194620",
   phone: "",      // "01712-345678"
   facebook: "",   // "https://facebook.com/yourpage"
   address: "",    // "Shop 12, ..."

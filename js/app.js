@@ -9,11 +9,12 @@
   const RUN = { indoor: "Indoors", field: "Open field" };
   const url = p => `product.html?id=${encodeURIComponent(p.id)}`;
   const wa = text => `https://wa.me/${SHOP.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
-  const pic = p => p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : ART(p.art, p.color);
-  const stage = p => `<div class="stage${p.image ? " photo" : ""}${/\.(png|webp)$/i.test(p.image) ? " cut" : ""}" style="--len:${+p.size}">${pic(p)}</div>`;
-
+  const isCut = src => /\.(png|webp)$/i.test(src);
+  const pic = p => p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : "<span>Photo coming soon</span>";
+  const stage = p => `<div class="stage${isCut(p.image) ? " cut" : ""}">${pic(p)}</div>`;
+  const by = c => `<a href="${esc(c.source)}" target="_blank" rel="noopener">${esc(c.by)}</a>, <a href="${esc(c.licenseUrl)}" target="_blank" rel="noopener">${esc(c.license)}</a>`;
+  const credit = p => p.image && p.credit ? `<p class="credit">Photo for reference: ${by(p.credit)}${isCut(p.image) ? (p.photo ? ", background removed in the second photo" : ", background removed") : ""}</p>` : "";
   const list = (title, items) => items?.length ? `<section><h2>${title}</h2><ul>${items.map(x => `<li>${esc(x)}</li>`).join("")}</ul></section>` : "";
-  const credit = c => c ? `<p class="credit">Photo for reference: <a href="${esc(c.source)}" target="_blank" rel="noopener">${esc(c.by)}</a>, <a href="${esc(c.licenseUrl)}" target="_blank" rel="noopener">${esc(c.license)}</a>, background removed</p>` : "";
 
   const WA = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2.500a9.500 9.500 0 0 0-8.200 14.300L2.500 21.500l4.800-1.250A9.500 9.500 0 1 0 12 2.500zm0 1.700a7.800 7.800 0 1 1-4 14.500l-.3-.2-2.850.75.76-2.780-.2-.3A7.800 7.800 0 0 1 12 4.200z"/><path fill="currentColor" d="M8.700 7.300c-.2 0-.5.1-.75.35-.25.27-.95.93-.95 2.260 0 1.330.97 2.620 1.100 2.800.14.18 1.900 3 4.680 4.100 2.310.92 2.780.74 3.280.69.500-.05 1.620-.66 1.850-1.300.23-.64.23-1.190.16-1.300-.07-.11-.25-.18-.52-.32-.27-.14-1.620-.8-1.870-.89-.25-.09-.43-.14-.61.14-.18.27-.7.89-.86 1.070-.16.18-.32.2-.59.07-.27-.14-1.150-.43-2.200-1.360-.81-.72-1.360-1.620-1.520-1.890-.16-.27-.02-.42.12-.56.12-.12.27-.32.41-.48.14-.16.18-.27.27-.45.09-.18.05-.34-.02-.48-.07-.14-.6-1.480-.84-2.020-.22-.5-.45-.43-.61-.44z"/></svg>`;
   const ask = (p, n = 1) => wa(`Hello RC Hub, I want to order:\n${n} x ${p.name}\nPrice: ${money(p.price * n)}\n${new URL(url(p), location.href).href}`);
@@ -46,15 +47,14 @@
     $$("#kinds [data-go]").forEach(b => b.setAttribute("aria-pressed", b.dataset.go === state.cat));
   }
   if ($("#grid")) {
-    $("#kinds").innerHTML = CATEGORIES.map(c => `<button type="button" data-go="${esc(c.id)}" aria-label="${esc(c.name)}"><i style="--c:${esc(c.color)}"><img src="${esc(byId(c.pic)?.image || "")}" alt=""></i>${esc(c.short)}</button>`).join("");
+    $("#kinds").innerHTML = CATEGORIES.map(c => `<button type="button" data-go="${esc(c.id)}" aria-label="${esc(c.name)}"><i><img src="${esc(byId(c.pic)?.image || "")}" alt=""></i>${esc(c.name)}</button>`).join("");
     $("#cats").innerHTML = [{ id: "all", name: "All" }, ...CATEGORIES].map(c => `<button type="button" data-cat="${esc(c.id)}">${esc(c.name)}</button>`).join("");
     const top = byId(HERO.id), drones = PRODUCTS.filter(p => ["camera", "fpv"].includes(p.category) && p.stock);
-    $("#hero-img").innerHTML = `<img src="${esc(HERO.image)}" alt="${esc(top?.name || "Drone")}" fetchpriority="high">`;
-    if (top) $("#hero-img").href = url(top);
-    if (drones.length) $("#from").textContent = money(Math.min(...drones.map(p => p.price))); else $(".from").hidden = true;
+    $("#hero-img").innerHTML = `<a${top ? ` href="${url(top)}"` : ""}><img src="${esc(HERO.image)}" alt="${esc(top?.name || "Drone")} in flight" fetchpriority="high"></a>${top?.credit ? `<figcaption>Photo: ${by(top.credit)}</figcaption>` : ""}`;
+    $$("[data-credit]").forEach(e => { const c = byId(e.dataset.credit)?.credit; if (c) e.innerHTML = `Photo: ${by(c)}`; else e.remove(); });
+    if (drones.length) $("#from").textContent = money(Math.min(...drones.map(p => p.price))); else $("#from").parentNode.textContent = "Shop drones";
     $$("[data-cat]").forEach(b => b.addEventListener("click", () => { state.cat = b.dataset.cat; render(); }));
     $$("#kinds [data-go]").forEach(b => b.addEventListener("click", () => { Object.assign(state, { cat: b.dataset.go, q: "" }); $("#q").value = ""; render(); $("#shop").scrollIntoView(); }));
-    $(".from").addEventListener("click", () => { Object.assign(state, { cat: "all", q: "" }); $("#q").value = ""; render(); });
     // Highlight Home or Shop in the bottom menu as the page scrolls.
     const tabs = $$(".tabs a").slice(0, 2);
     new IntersectionObserver(([e]) => { const inShop = e.isIntersecting; tabs[0].classList.toggle("here", !inShop); tabs[1].classList.toggle("here", inShop); }, { rootMargin: "-45% 0px -45% 0px" }).observe($("#shop"));
@@ -71,15 +71,6 @@
 
   /* ---------- product page ---------- */
   const page = $("#product-page");
-  // Ruler and phone are drawn to the same scale. A typical phone is 160 x 75 mm.
-  const PHONE = 160;
-  function sizeCard(p) {
-    const full = Math.max(+p.size, PHONE), pct = mm => `${(mm / full * 100).toFixed(2)}%`;
-    return `<section class="size"><h2>Real size</h2>
-          <p class="cm"><b>${+(p.size / 10).toFixed(1)}</b> cm <span>on its longest side</span></p>
-          <div class="scale" aria-hidden="true"><i class="rule" style="width:${pct(+p.size)};--cm:${(1000 / p.size).toFixed(3)}%"></i><span>This product</span>
-            <i class="phone" style="width:${pct(PHONE)}"></i><span>A phone, 16 cm</span></div></section>`;
-  }
   function renderProduct() {
     const p = byId(new URLSearchParams(location.search).get("id"));
     if (!p) {
@@ -88,28 +79,35 @@
     }
     document.title = `${p.name} | RC Hub`;
     $("meta[name=description]").content = p.about;
-    const facts = Object.entries(p.specs).slice(0, 4), row = ([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`;
+    const specs = Object.entries(p.specs);
+    if (p.size) specs.push(["Longest side", `${p.size} mm`]);
+    if (p.fly.length) specs.push(["Where to fly", p.fly.map(r => RUN[r]).join(", ")]);
+    const shots = [p.photo, p.image].filter(Boolean);
     const more = [...PRODUCTS.filter(x => x.category === p.category), ...PRODUCTS.filter(x => x.category !== p.category)].filter(x => x.id !== p.id && x.stock).slice(0, 4);
     page.innerHTML = `<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="index.html#shop">Shop</a><span>/</span><span>${esc(cat(p).name)}</span></nav>
       <div class="detail">
-        <div class="visual">${stage(p)}${credit(p.image && p.credit)}</div>
+        <div class="visual">${stage({ ...p, image: shots[0] })}${shots.length > 1 ? `<div class="thumbs" role="group" aria-label="Photos">${shots.map((s, i) => `<button type="button" class="${isCut(s) ? "cut" : ""}" data-shot="${esc(s)}" aria-pressed="${!i}" aria-label="Photo ${i + 1}"><img src="${esc(s)}" alt=""></button>`).join("")}</div>` : ""}${credit(p)}</div>
         <div class="info">
           <h1>${esc(p.name)}</h1>
           <p class="price">${money(p.price)}</p>
           <p class="avail ${p.stock ? "yes" : "no"}">${p.stock ? "In stock" : "Out of stock"}</p>
           <p>${esc(p.about)}</p>
+          <ul class="points">${p.features.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
           ${p.stock ? `<div class="howmany"><span id="qty-label">Quantity</span><div class="qty" role="group" aria-labelledby="qty-label"><button type="button" data-step="-1" aria-label="Decrease quantity">−</button><output id="qty">1</output><button type="button" data-step="1" aria-label="Increase quantity">+</button></div></div>
           <div class="buybar">${buttons(p)}</div>` : ""}
           <button type="button" id="share" class="link">Share this product</button>
         </div>
       </div>
-      <dl class="stats">${facts.map(row).join("")}</dl>
       <div class="facts">
-        <div class="why">${list("Highlights", p.features)}${list("Where to fly", p.fly.map(r => RUN[r]))}</div>
-        <div class="box">${list("In the box", p.box)}${p.need.length ? `<div class="need">${list("You will also need", p.need)}</div>` : ""}</div>
-        ${p.size ? sizeCard(p) : ""}
+        <section><h2>Specifications</h2><dl>${specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></section>
+        <div>${list("In the box", p.box)}${list("You will also need", p.need)}</div>
       </div>
-      <section class="more"><h2>More from the shop</h2><ul class="grid">${more.map(card).join("")}</ul></section>`;
+      <section class="more"><h2>Other products</h2><ul class="grid">${more.map(card).join("")}</ul></section>`;
+    $$("[data-shot]", page).forEach(b => b.addEventListener("click", () => {
+      const main = $(".visual .stage");
+      main.classList.toggle("cut", isCut(b.dataset.shot)); $("img", main).src = b.dataset.shot;
+      $$("[data-shot]", page).forEach(x => x.setAttribute("aria-pressed", x === b));
+    }));
     $$("[data-step]", page).forEach(b => b.addEventListener("click", () => { const o = $("#qty"); o.textContent = Math.max(1, Math.min(99, +o.textContent + +b.dataset.step)); const l = $(".buybar [data-order]"); if (l) l.href = ask(p, +o.textContent); }));
     $("#share").addEventListener("click", async () => {
       try {

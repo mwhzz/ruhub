@@ -7,7 +7,7 @@ const SHOP = {
   // Faka thakle checkout-e "Copy order" button dekhabe.
   whatsapp: "8801970194620",
   phone: "",      // "01712-345678"
-  facebook: "",   // "https://facebook.com/yourpage"
+  facebook: "https://www.facebook.com/rchub.com.bd",   // "https://facebook.com/yourpage"
   address: "",    // "Shop 12, ..."
   currency: "৳",
 };

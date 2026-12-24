@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product details | RC Hub</title>
+<meta name="description" content="Shop RC cars, drones, planes, boats and spare parts at RC Hub.">
+<meta name="theme-color" content="#0a120d">
+<meta property="og:title" content="RC Hub"><meta property="og:image" content="https://mwhzz.github.io/ruhub/assets/share.jpg">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wdth,wght@0,50..125,100..900;1,50..125,100..900&family=Anek+Bangla:wght@400..700&display=swap">
+<link rel="stylesheet" href="css/style.css?v=3">
+</head>
+<body class="on-product">
+<a class="skip" href="#product-page">Skip to product</a>
+<header>
+  <a class="logo" href="index.html" aria-label="RC Hub, home"><img src="assets/mark.png" alt="" width="44" height="44"><img class="word" src="assets/wordmark.png" alt="" width="122" height="24"></a>
+  <nav aria-label="Main"><a href="index.html#shop">Shop</a><a href="index.html#track">Track</a><a href="index.html#how">How to order</a></nav>
+  <button id="open-cart" class="cart-btn">Cart <span id="cart-n">0</span></button>
+</header>
+
+<main id="product-page"></main>
+
+<footer><img src="assets/mark.png" alt="" width="120" height="120" loading="lazy"><div><img src="assets/wordmark.png" alt="RC Hub" width="203" height="40" loading="lazy"><div id="contact"></div></div></footer>
+
+<dialog id="cart" aria-labelledby="cart-title">
+  <div class="cart-in">
+    <div class="cart-top"><h2 id="cart-title">Your cart</h2><button class="x" data-close aria-label="Close cart">×</button></div>
+    <div id="cart-empty"><p>Your cart is empty.</p><button id="browse" class="btn dark">Browse products</button></div>
+    <ul id="lines"></ul>
+    <form id="order">
+      <p class="sum"><span>Total</span><strong id="total"></strong></p><p class="small">Delivery charge is confirmed separately.</p>
+      <label>Name<input name="name" autocomplete="name" required></label>
+      <label>Phone<input name="phone" type="tel" autocomplete="tel" required pattern="[+0-9 \-]{8,}" title="Digits only, for example 01712345678"></label>
+      <label>Delivery address<textarea name="address" rows="2" autocomplete="street-address" required></textarea></label>
+      <button id="send" class="btn dark">Send order on WhatsApp</button><p id="send-note" class="small" role="status">Opens WhatsApp with your order filled in.</p><pre id="order-text" hidden></pre>
+    </form>
+  </div>
+</dialog>
+<div id="toast" role="status"></div>
+<script src="js/products.js?v=3"></script><script src="js/art.js?v=3"></script><script src="js/app.js?v=3"></script>
+</body>
+</html>

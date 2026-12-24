@@ -10,7 +10,7 @@
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wdth,wght@0,50..125,100..900;1,50..125,100..900&family=Anek+Bangla:wght@400..700&display=swap">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
 <a class="skip" href="#shop">Skip to products</a>
@@ -48,7 +48,7 @@
     <select id="sort" aria-label="Sort by"><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select>
   </div>
   <p class="status"><span id="count" role="status"></span> <button id="clear" data-clear class="link">Show all</button></p>
-  <ul id="grid"></ul>
+  <ul id="grid" class="grid"></ul>
   <div id="empty" hidden><p>Nothing matches that. Try another word or category.</p><button class="btn dark" data-clear>Show all products</button></div>
 </section>
 
@@ -90,8 +90,6 @@
   <button type="button" data-cart><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h3l2.4 11h10L21 7H7"/><circle cx="10" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>Cart<b data-n hidden>0</b></button>
 </nav>
 
-<dialog id="product" aria-labelledby="product-name"><button class="x" data-close aria-label="Close">×</button><div id="product-body"></div></dialog>
-
 <dialog id="cart" aria-labelledby="cart-title">
   <div class="cart-in">
     <div class="cart-top"><h2 id="cart-title">Your cart</h2><button class="x" data-close aria-label="Close cart">×</button></div>
@@ -107,6 +105,6 @@
   </div>
 </dialog>
 <div id="toast" role="status"></div>
-<script src="js/products.js"></script><script src="js/art.js"></script><script src="js/drive.js"></script><script src="js/app.js"></script>
+<script src="js/products.js?v=3"></script><script src="js/art.js?v=3"></script><script src="js/drive.js?v=3"></script><script src="js/app.js?v=3"></script>
 </body>
 </html>

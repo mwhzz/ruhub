@@ -88,6 +88,7 @@
     seen.unobserve(e.target);
     if (e.boundingClientRect.top > innerHeight * .6) move(e.target, [{ opacity: 0, transform: "translateY(28px)" }, { opacity: 1, transform: "none" }], 550, Math.min(i, 5) * 60);
   }));
+  const MOVING = ".item,.kinds button,.block h2,.fpv .shot,.how li,.talk>*,.facts section,.reviews>*";
   const watch = s => $$(s).forEach(e => seen.observe(e));
 
   const cards = new Map();
@@ -115,10 +116,10 @@
     $$("[data-cat]").forEach(b => b.setAttribute("aria-pressed", b.dataset.cat === state.cat));
     $$("#kinds [data-go]").forEach(b => b.setAttribute("aria-pressed", b.dataset.go === state.cat));
     const row = $("#cats"), on = $("[aria-pressed=true]", row);
-    if (on) row.scrollTo({ left: on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2 });
+    if (on && (row.scrollLeft || state.cat !== "all")) row.scrollTo({ left: on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2 });
   }
   if ($("#grid")) {
-    $("#kinds").innerHTML = CATEGORIES.map(c => `<button type="button" data-go="${esc(c.id)}" aria-label="${esc(c.name)}"><i><img src="${esc(byId(c.pic)?.small || byId(c.pic)?.image || "")}" alt="" decoding="async"></i><span class="full">${esc(c.name)}</span><span class="short">${esc(c.short)}</span></button>`).join("");
+    $("#kinds").innerHTML = CATEGORIES.map(c => `<button type="button" data-go="${esc(c.id)}" aria-label="${esc(c.name)}"><i><img src="${esc(byId(c.pic)?.small || byId(c.pic)?.image || "")}" alt="" loading="lazy" decoding="async"></i><span class="full">${esc(c.name)}</span><span class="short">${esc(c.short)}</span></button>`).join("");
     $("#cats").innerHTML = [{ id: "all", name: "All" }, ...CATEGORIES].map(c => `<button type="button" data-cat="${esc(c.id)}">${esc(c.name)}</button>`).join("");
     const heroes = HERO.map(x => ({ ...x, p: byId(x.id) })).filter(x => x.p);
     let now = 0;
@@ -132,7 +133,7 @@
       $$("#picks button").forEach((b, i) => b.setAttribute("aria-pressed", i === n));
     };
     if (heroes.length) {
-      $("#picks").innerHTML = heroes.map(({ p }, i) => `<button type="button" data-pick="${i}"><img src="${esc(p.small || p.image)}" alt=""><span><b>${esc(p.name)}</b>${money(p.price)}</span></button>`).join("");
+      $("#picks").innerHTML = heroes.map(({ p }, i) => `<button type="button" data-pick="${i}"><img src="${esc(p.small || p.image)}" alt="" fetchpriority="low"><span><b>${esc(p.name)}</b>${money(p.price)}</span></button>`).join("");
       $$("[data-pick]").forEach(b => b.addEventListener("click", () => show(+b.dataset.pick)));
       show(0);
       const spot = $("#spot"); let x0 = null;
@@ -151,11 +152,12 @@
     $("#q").addEventListener("input", e => { state.q = e.target.value; render(); });
     $("#sort").addEventListener("change", e => { state.sort = e.target.value; render(); });
     $$("[data-clear]").forEach(b => b.addEventListener("click", () => { Object.assign(state, { cat: "all", q: "" }); $("#q").value = ""; render(); }));
-    $("#parts").innerHTML = BUILD.map(byId).filter(Boolean).map(card).join("");
     // Links shared before products had their own page.
     const old = location.hash.match(/^#p\/(.+)$/);
     if (old) location.replace(url({ id: decodeURIComponent(old[1]) }));
-    render();
+    // The hero is painted first; the product cards further down follow right after.
+    const rest = () => { render(); $("#parts").innerHTML = BUILD.map(byId).filter(Boolean).map(card).join(""); watch(MOVING); };
+    if (location.hash || scrollY || document.visibilityState === "hidden") rest(); else requestAnimationFrame(() => setTimeout(rest));
   }
 
   /* ---------- product page ---------- */
@@ -258,6 +260,5 @@
 
   $$("[data-fb]").forEach(l => SHOP.facebook ? l.href = SHOP.facebook : l.hidden = true);
   $$("[data-wa]").forEach(l => SHOP.whatsapp ? l.href = wa(l.dataset.wa) : l.hidden = true);
-  if (page) renderProduct();
-  watch(".item,.kinds button,.block h2,.fpv .shot,.how li,.talk>*,.facts section,.reviews>*");
+  if (page) { renderProduct(); watch(MOVING); }
 })();

@@ -14,6 +14,7 @@ const SHOP = {
 
 // Home page-er upore boro kore je drone gulo dekhabe (2 theke 4 ta). id = nicher product-er id,
 // image = background chara boro photo (PNG/WebP, 1500px ba beshi chowra).
+// Prothom drone ta bodlale index.html-er "preload" line-eo chobir nam bodlaben.
 const HERO = [
   { id: "pro-drone", image: "assets/hero/pro-drone.webp", small: "assets/hero/small/pro-drone.webp" },
   { id: "camera-drone", image: "assets/hero/camera-drone.webp", small: "assets/hero/small/camera-drone.webp" },

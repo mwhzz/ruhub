@@ -24,10 +24,10 @@
   const cat = p => CATEGORIES.find(c => c.id === p.category) || { name: "Products", one: "" };
   const card = p => `<li class="item${p.stock ? "" : " out"}">
     ${stage(p)}
-    <h3><a href="${url(p)}">${esc(p.name)}</a></h3>
+    <div class="body"><h3><a href="${url(p)}">${esc(p.name)}</a></h3>
     <p class="meta">${esc(cat(p).one)}${p.level ? `<span>, ${esc(p.level)}</span>` : ""}</p>
     <p class="price">${money(p.price)}</p>
-    <div class="acts">${p.stock ? `<button type="button" class="btn" data-buy="${esc(p.id)}">Buy now</button>${SHOP.whatsapp ? `<a class="round" data-order="${esc(p.id)}" href="${esc(ask(p))}" target="_blank" rel="noopener" aria-label="Order ${esc(p.name)} on WhatsApp" title="Order on WhatsApp">${WA}</a>` : ""}` : `<span class="sold">Out of stock</span>`}</div></li>`;
+    <div class="acts">${p.stock ? `<button type="button" class="btn" data-buy="${esc(p.id)}">Buy now</button>${SHOP.whatsapp ? `<a class="round" data-order="${esc(p.id)}" href="${esc(ask(p))}" target="_blank" rel="noopener" aria-label="Order ${esc(p.name)} on WhatsApp" title="Order on WhatsApp">${WA}</a>` : ""}` : `<span class="sold">Out of stock</span>`}</div></div></li>`;
 
   function shown() {
     const q = state.q.trim().toLowerCase();
@@ -90,19 +90,22 @@
       <div class="detail">
         <div class="visual"><div class="gallery"${shots.length > 1 ? ` tabindex="0" role="group" aria-label="Photos of ${esc(p.name)}"` : ""}>${(shots.length ? shots : [""]).map(s => stage({ ...p, image: s })).join("")}</div>${shots.length > 1 ? `<div class="thumbs" role="group" aria-label="Photos">${shots.map((s, i) => `<button type="button" class="${isCut(s) ? "cut" : ""}" data-shot="${esc(s)}" aria-pressed="${!i}" aria-label="Photo ${i + 1}"><img src="${esc(s)}" alt=""></button>`).join("")}</div>` : ""}${credit(p)}</div>
         <div class="info">
+          <p class="kind">${esc(cat(p).one)}${p.level ? `, ${esc(p.level.toLowerCase())} level` : ""}</p>
           <h1>${esc(p.name)}</h1>
           <p class="price">${money(p.price)}</p>
           <p class="avail ${p.stock ? "yes" : "no"}">${p.stock ? "In stock" : "Out of stock"}</p>
           <p>${esc(p.about)}</p>
-          <ul class="points">${p.features.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
           ${p.stock ? `<div class="howmany"><span id="qty-label">Quantity</span><div class="qty" role="group" aria-labelledby="qty-label"><button type="button" data-step="-1" aria-label="Decrease quantity">−</button><output id="qty">1</output><button type="button" data-step="1" aria-label="Increase quantity">+</button></div></div>
           <div class="buybar">${buttons(p)}</div>` : ""}
+          <p class="terms">We confirm stock, delivery charge and payment with you before we ship.</p>
           <button type="button" id="share" class="link">Share this product</button>
         </div>
       </div>
       <div class="facts">
+        ${list("Features", p.features)}
         <section><h2>Specifications</h2><dl>${specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></section>
-        <div>${list("In the box", p.box)}${list("You will also need", p.need)}</div>
+        ${list("In the box", p.box)}
+        ${list("You will also need", p.need)}
       </div>
       <section class="more"><h2>Other products</h2><ul class="grid">${more.map(card).join("")}</ul></section>`;
     const gallery = $(".gallery"), thumbs = $$("[data-shot]", page);

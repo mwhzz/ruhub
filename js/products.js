@@ -36,7 +36,7 @@ const CATEGORIES = [
    credit    photo-r credit. Nijer photo hole puro credit ongsho-ta muche din
    fly       kothay urano jay: indoor, field  (parts-e [])
    size      shobcheye lomba dik, millimetre-e
-   art       "Real size" drawing: drone racer frame motor esc prop battery charger tx
+   art       chobi na thakle ei drawing dekhabe: drone racer frame motor esc prop battery charger tx
    NICHER SHOB PRODUCT, DAM O SPEC SAMPLE. Nijer gulo boshan. */
 
 const PRODUCTS = [

@@ -71,6 +71,15 @@
 
   /* ---------- product page ---------- */
   const page = $("#product-page");
+  // Ruler and phone are drawn to the same scale. A typical phone is 160 x 75 mm.
+  const PHONE = 160;
+  function sizeCard(p) {
+    const full = Math.max(+p.size, PHONE), pct = mm => `${(mm / full * 100).toFixed(2)}%`;
+    return `<section class="size"><h2>Real size</h2>
+          <p class="cm"><b>${+(p.size / 10).toFixed(1)}</b> cm <span>on its longest side</span></p>
+          <div class="scale" aria-hidden="true"><i class="rule" style="width:${pct(+p.size)};--cm:${(1000 / p.size).toFixed(3)}%"></i><span>This product</span>
+            <i class="phone" style="width:${pct(PHONE)}"></i><span>A phone, 16 cm</span></div></section>`;
+  }
   function renderProduct() {
     const p = byId(new URLSearchParams(location.search).get("id"));
     if (!p) {
@@ -96,9 +105,9 @@
       </div>
       <dl class="stats">${facts.map(row).join("")}</dl>
       <div class="facts">
-        <div>${list("Highlights", p.features)}${list("Where to fly", p.fly.map(r => RUN[r]))}</div>
-        <div>${list("In the box", p.box)}${list("You will also need", p.need)}</div>
-        ${p.image ? `<section><h2>Real size</h2><figure><div class="stage" style="--len:${+p.size}">${ART(p.art, p.color)}</div><figcaption><b>${p.size} mm on its longest side</b>Each square is 5 cm. The drawing shows size, not exact looks.</figcaption></figure></section>` : ""}
+        <div class="why">${list("Highlights", p.features)}${list("Where to fly", p.fly.map(r => RUN[r]))}</div>
+        <div class="box">${list("In the box", p.box)}${p.need.length ? `<div class="need">${list("You will also need", p.need)}</div>` : ""}</div>
+        ${p.size ? sizeCard(p) : ""}
       </div>
       <section class="more"><h2>More from the shop</h2><ul class="grid">${more.map(card).join("")}</ul></section>`;
     $$("[data-step]", page).forEach(b => b.addEventListener("click", () => { const o = $("#qty"); o.textContent = Math.max(1, Math.min(99, +o.textContent + +b.dataset.step)); const l = $(".buybar [data-order]"); if (l) l.href = ask(p, +o.textContent); }));

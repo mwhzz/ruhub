@@ -1,8 +1,11 @@
+@font-face{font-family:Archivo;src:url(../assets/fonts/archivo.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:Taka;src:url(../assets/fonts/taka.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+09F3}
+@font-face{font-family:"Anek Bangla";src:url(../assets/fonts/anek-bangla.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0964-0965,U+0980-09F2,U+09F4-09FE,U+200C-200D}
 :root{
   color-scheme:light;
   --ink:#141414;--soft:#5d5d5d;--line:#dedede;--tile:#f3f3f2;--green:#117a37;--dark:#0c5f2a;--warn:#a8321a;--wa:#128c4a;
   --pad:max(clamp(16px,3.6vw,48px),calc((100vw - 1400px)/2));
-  --font:"Archivo","Anek Bangla",Arial,sans-serif;
+  --font:Archivo,Taka,"Anek Bangla",Arial,sans-serif;
 }
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-tap-highlight-color:transparent}
@@ -40,7 +43,31 @@ header nav{display:flex;gap:28px}header nav a{text-decoration:none;padding:10px 
 .picks button{display:flex;align-items:center;gap:12px;min-width:220px;padding:8px 18px 8px 10px;border:1px solid #c3cacd;border-radius:8px;background:#ffffffb3;text-align:left;line-height:1.35;font-size:.9375rem;color:#444b50}.picks button:hover{background:#fff}
 .picks [aria-pressed=true]{background:#fff;border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .picks img{width:72px;height:50px;object-fit:contain}.picks b{display:block;color:var(--ink);font-weight:600}
-@media (prefers-reduced-motion:no-preference){.fly img{animation:arrive .6s cubic-bezier(.2,.8,.2,1)}@keyframes arrive{from{opacity:0;transform:translateY(-26px)}}}
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  ::view-transition-group(*){animation-duration:.22s}header{view-transition-name:head}
+  .btn,.round,.picks button,.cats button,.tabs>*,.thumbs button{transition:background-color .2s,border-color .2s,color .2s,box-shadow .2s,transform .15s}
+  .btn:active,.round:active,.picks button:active{transform:scale(.97)}
+  .item{transition:border-color .25s,box-shadow .25s,translate .25s}
+  @media (hover:hover){.item:hover{translate:0 -4px}}
+  .name span{animation:rise .6s cubic-bezier(.2,.8,.2,1) backwards}.name span+span{animation-delay:.07s}
+  .fly{animation:arrive .8s cubic-bezier(.2,.8,.2,1) .05s backwards}
+  .fly img{animation:float 6s ease-in-out .8s infinite;will-change:transform}.fly:before{animation:shade 6s ease-in-out .8s infinite}
+  .pitch{animation:rise .5s ease-out .2s backwards}
+  .pick input:checked+label{animation:pop .3s}
+  .bars i i{transform-origin:0 50%;animation:grow .8s cubic-bezier(.2,.8,.2,1)}
+  #checkout{transition:transform .32s cubic-bezier(.2,.8,.2,1),overlay .32s allow-discrete,display .32s allow-discrete;transform:translateX(100%)}
+  #checkout[open]{transform:none}
+  #checkout::backdrop{transition:opacity .32s,overlay .32s allow-discrete,display .32s allow-discrete;opacity:0}#checkout[open]::backdrop{opacity:1}
+  @starting-style{#checkout[open]{transform:translateX(100%)}#checkout[open]::backdrop{opacity:0}}
+}
+.name span{display:inline-block}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+@keyframes arrive{from{opacity:0;transform:translateY(-34px) scale(.97)}}
+@keyframes float{50%{transform:translateY(-9px)}}
+@keyframes shade{50%{transform:scale(.93);opacity:.24}}
+@keyframes pop{50%{transform:scale(1.18)}}
+@keyframes grow{from{transform:scaleX(0)}}
 .shot{position:relative;min-width:0}.shot img{display:block;width:100%;height:100%;object-fit:cover}
 .shot>a{display:block;height:100%}
 .shot figcaption{font-size:.8125rem;color:var(--soft)}
@@ -174,4 +201,5 @@ dialog{border:0;padding:0;color:var(--ink);background:#fff}dialog::backdrop{back
   .on-product .buybar{position:fixed;left:0;right:0;bottom:0;z-index:9;grid-template-columns:2fr 3fr;gap:8px;padding:8px var(--pad) calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}.on-product .buybar .btn{min-height:48px}
   #checkout{width:100vw}#order{padding:14px var(--pad) 30px}
 }
+@media (max-width:900px) and (prefers-reduced-motion:no-preference){#checkout{transform:translateY(100%)}@starting-style{#checkout[open]{transform:translateY(100%)}}}
 @media (max-width:360px){.buybar .btn{font-size:.9375rem;padding:8px}}

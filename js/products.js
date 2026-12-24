@@ -15,9 +15,9 @@ const SHOP = {
 // Home page-er upore boro kore je drone gulo dekhabe (2 theke 4 ta). id = nicher product-er id,
 // image = background chara boro photo (PNG/WebP, 1500px ba beshi chowra).
 const HERO = [
-  { id: "pro-drone", image: "assets/hero/pro-drone.webp" },
-  { id: "camera-drone", image: "assets/hero/camera-drone.webp" },
-  { id: "freestyle-fpv", image: "assets/hero/freestyle-fpv.webp" },
+  { id: "pro-drone", image: "assets/hero/pro-drone.webp", small: "assets/hero/small/pro-drone.webp" },
+  { id: "camera-drone", image: "assets/hero/camera-drone.webp", small: "assets/hero/small/camera-drone.webp" },
+  { id: "freestyle-fpv", image: "assets/hero/freestyle-fpv.webp", small: "assets/hero/small/freestyle-fpv.webp" },
 ];
 
 // "Build your own" row: ei parts gulo ei order-e dekhabe.
@@ -38,6 +38,7 @@ const CATEGORIES = [
    category  uporer CATEGORIES list-er id
    stock     false dile "Out of stock"
    image     nijer photo, jemon "assets/products/notun.jpg" . Background chara PNG/WebP hole shobcheye shundor lage
+   small     (na dileo hoy) oi chobir-i choto copy, 440px chowra. Dile phone-e page fast khule
    photo     (na dileo hoy) arekta photo, jemon drone ta urche ba haate dhora
    credit    photo-r credit. Nijer photo hole puro credit ongsho-ta muche din
    fly       kothay urano jay: indoor, field  (parts-e [])
@@ -52,7 +53,7 @@ const CATEGORIES = [
 
 const PRODUCTS = [
   { id: "camera-drone", name: "Skyline Mini", category: "camera", price: 32500, stock: true, level: "Beginner",
-    image: "assets/products/camera-drone.webp", photo: "assets/photos/camera-drone.jpg", credit: {"by": "SimonWaldherr", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:DJI_Mavic_Mini.jpg"},
+    image: "assets/products/camera-drone.webp", small: "assets/products/small/camera-drone.webp", photo: "assets/photos/camera-drone.jpg", credit: {"by": "SimonWaldherr", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:DJI_Mavic_Mini.jpg"},
     about: "A pocket-size camera drone that holds itself steady while you frame the shot.",
     fly: ["field"], size: 245,
     specs: {"Camera": "2.7K, 3-axis gimbal", "Flight time": "Up to 30 min", "Positioning": "GPS", "Battery": "Smart pack, included"},
@@ -63,7 +64,7 @@ const PRODUCTS = [
     reviews: [] },
 
   { id: "air-drone", name: "Horizon Air", category: "camera", price: 78000, stock: true, level: "Beginner",
-    image: "assets/products/air-drone.webp", photo: "assets/photos/air-drone.jpg", credit: {"by": "C.Stadler/Bwag", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:DJI_-_Drohne_Mavic_Air_2_(b).JPG"},
+    image: "assets/products/air-drone.webp", small: "assets/products/small/air-drone.webp", photo: "assets/photos/air-drone.jpg", credit: {"by": "C.Stadler/Bwag", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:DJI_-_Drohne_Mavic_Air_2_(b).JPG"},
     about: "A step up in camera and wind resistance, still small enough for a day bag.",
     fly: ["field"], size: 300,
     specs: {"Camera": "4K, 3-axis gimbal", "Flight time": "Up to 34 min", "Positioning": "GPS", "Battery": "Smart pack, included"},
@@ -74,7 +75,7 @@ const PRODUCTS = [
     reviews: [] },
 
   { id: "pro-drone", name: "Summit Pro", category: "camera", price: 185000, stock: true, level: "Intermediate",
-    image: "assets/products/pro-drone.webp", photo: "assets/photos/pro-drone.jpg", credit: {"by": "C.Stadler/Bwag", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:DJI_-_Drohne_Mavic_4_Pro.JPG"},
+    image: "assets/products/pro-drone.webp", small: "assets/products/small/pro-drone.webp", photo: "assets/photos/pro-drone.jpg", credit: {"by": "C.Stadler/Bwag", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:DJI_-_Drohne_Mavic_4_Pro.JPG"},
     about: "Several lenses on one gimbal, for paid shoots and serious landscape work.",
     fly: ["field"], size: 390,
     specs: {"Camera": "Multi-lens, 3-axis gimbal", "Flight time": "Up to 45 min", "Positioning": "GPS", "Battery": "Smart pack, included"},
@@ -85,7 +86,7 @@ const PRODUCTS = [
     reviews: [] },
 
   { id: "freestyle-fpv", name: "Bluefin Freestyle", category: "fpv", price: 34500, stock: true, level: "Expert",
-    image: "assets/products/freestyle-fpv.webp", photo: "assets/photos/freestyle-fpv.jpg", credit: {"by": "Lucasbosch", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0", "source": "https://commons.wikimedia.org/wiki/File:XLabs_Shrike_V2_200_mm_quadcopter_frame_with_components.jpg"},
+    image: "assets/products/freestyle-fpv.webp", small: "assets/products/small/freestyle-fpv.webp", photo: "assets/photos/freestyle-fpv.jpg", credit: {"by": "Lucasbosch", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0", "source": "https://commons.wikimedia.org/wiki/File:XLabs_Shrike_V2_200_mm_quadcopter_frame_with_components.jpg"},
     about: "A carbon five-inch quad for flips, dives and close flying, with room for an action camera.",
     fly: ["field"], size: 260,
     specs: {"Frame": "Carbon, 5 inch", "Motors": "2306 brushless", "Battery": "14.8V 4S, not included", "Radio": "Not included"},
@@ -96,7 +97,7 @@ const PRODUCTS = [
     reviews: [] },
 
   { id: "fpv-racer", name: "Viper Racer", category: "fpv", price: 27900, stock: true, level: "Expert",
-    image: "assets/products/fpv-racer.webp", credit: {"by": "Owen.zhang.airmind.co", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:1_MQ250.jpg"},
+    image: "assets/products/fpv-racer.webp", small: "assets/products/small/fpv-racer.webp", credit: {"by": "Owen.zhang.airmind.co", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:1_MQ250.jpg"},
     about: "A light, direct quad built for gates, laps and learning real FPV control.",
     fly: ["field"], size: 250,
     specs: {"Frame": "250 mm class", "Motors": "Brushless", "Battery": "3S to 4S, not included", "Radio": "Not included"},
@@ -107,7 +108,7 @@ const PRODUCTS = [
     reviews: [] },
 
   { id: "action-fpv", name: "Meadow Cine FPV", category: "fpv", price: 38900, stock: true, level: "Intermediate",
-    image: "assets/products/action-fpv.webp", photo: "assets/photos/action-fpv.jpg", credit: {"by": "Slakteriitis", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:REN_0894.jpg"},
+    image: "assets/products/action-fpv.webp", small: "assets/products/small/action-fpv.webp", photo: "assets/photos/action-fpv.jpg", credit: {"by": "Slakteriitis", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:REN_0894.jpg"},
     about: "An FPV quad set up to carry an action camera and bring back smooth footage.",
     fly: ["field"], size: 260,
     specs: {"Frame": "Carbon, 5 inch", "Motors": "Brushless", "Battery": "14.8V 4S, not included", "Radio": "Not included"},
@@ -118,7 +119,7 @@ const PRODUCTS = [
     reviews: [] },
 
   { id: "fpv-frame", name: "250 Frame Kit with Motors", category: "frame", price: 9800, stock: true, level: "",
-    image: "assets/products/fpv-frame.webp", credit: {"by": "Unknownlfcg", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:Qav250-rtf-g10-built-front(1).jpg"},
+    image: "assets/products/fpv-frame.webp", small: "assets/products/small/fpv-frame.webp", credit: {"by": "Unknownlfcg", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:Qav250-rtf-g10-built-front(1).jpg"},
     about: "A compact H frame with four motors already mounted. Add electronics, propellers and a battery.",
     fly: [], size: 250,
     specs: {"Layout": "H frame", "Class": "250 mm", "Motors": "4, fitted", "Propellers": "5 inch, not included"},
@@ -129,7 +130,7 @@ const PRODUCTS = [
     reviews: [] },
 
   { id: "brushless-motor", name: "Brushless Outrunner Motor", category: "motor", price: 1450, stock: true, level: "",
-    image: "assets/products/brushless-motor.webp", credit: {"by": "Віктор Ходєєв", "license": "Public domain", "licenseUrl": "https://commons.wikimedia.org/wiki/File:Bruchles_set.jpg", "source": "https://commons.wikimedia.org/wiki/File:Bruchles_set.jpg"},
+    image: "assets/products/brushless-motor.webp", small: "assets/products/small/brushless-motor.webp", credit: {"by": "Віктор Ходєєв", "license": "Public domain", "licenseUrl": "https://commons.wikimedia.org/wiki/File:Bruchles_set.jpg", "source": "https://commons.wikimedia.org/wiki/File:Bruchles_set.jpg"},
     about: "An efficient outrunner for larger quads. Sold singly, so order four for a full set.",
     fly: [], size: 50,
     specs: {"Type": "Outrunner", "Speed": "1000 KV", "Shaft": "4 mm", "Input": "2S to 3S"},
@@ -140,7 +141,7 @@ const PRODUCTS = [
     reviews: [] },
 
   { id: "esc-set", name: "ESC 12A, Set of 4", category: "motor", price: 2900, stock: true, level: "",
-    image: "assets/products/esc-set.webp", credit: {"by": "Unknownlfcg", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:1-Pcs-BLHeli-12A-Brushless-High-Speed-ESC-OneShot125-2-4S-For-FPV-Quadcopter-Mini-Quadcopter(1).jpg"},
+    image: "assets/products/esc-set.webp", small: "assets/products/small/esc-set.webp", credit: {"by": "Unknownlfcg", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:1-Pcs-BLHeli-12A-Brushless-High-Speed-ESC-OneShot125-2-4S-For-FPV-Quadcopter-Mini-Quadcopter(1).jpg"},
     about: "Four small speed controllers for light quads, matched and ready to solder.",
     fly: [], size: 45,
     specs: {"Current": "12A each", "Input": "2S to 4S", "Firmware": "BLHeli", "Quantity": "4"},
@@ -151,7 +152,7 @@ const PRODUCTS = [
     reviews: [] },
 
   { id: "esc-35a", name: "ESC 35A", category: "motor", price: 1250, stock: true, level: "",
-    image: "assets/products/esc-35a.jpg", credit: {"by": "Avsar Aras", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0", "source": "https://commons.wikimedia.org/wiki/File:ESC_35A.jpg"},
+    image: "assets/products/esc-35a.jpg", small: "assets/products/small/esc-35a.webp", credit: {"by": "Avsar Aras", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0", "source": "https://commons.wikimedia.org/wiki/File:ESC_35A.jpg"},
     about: "A single speed controller for heavier quads and bigger motors.",
     fly: [], size: 60,
     specs: {"Current": "35A", "Input": "2S to 6S", "Signal": "Servo lead", "Quantity": "1"},
@@ -162,7 +163,7 @@ const PRODUCTS = [
     reviews: [] },
 
   { id: "propellers", name: "Tri-blade Propellers, Set of 4", category: "frame", price: 450, stock: true, level: "",
-    image: "assets/products/propellers.webp", credit: {"by": "Lucasbosch", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0", "source": "https://commons.wikimedia.org/wiki/File:XLabs_Shrike_V2_200_mm_quadcopter_frame_with_components.jpg"},
+    image: "assets/products/propellers.webp", small: "assets/products/small/propellers.webp", credit: {"by": "Lucasbosch", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0", "source": "https://commons.wikimedia.org/wiki/File:XLabs_Shrike_V2_200_mm_quadcopter_frame_with_components.jpg"},
     about: "Five-inch propellers with two clockwise and two counter-clockwise in each set.",
     fly: [], size: 127,
     specs: {"Diameter": "5 inch", "Blades": "3", "Hub": "5 mm", "Quantity": "4"},
@@ -173,7 +174,7 @@ const PRODUCTS = [
     reviews: [] },
 
   { id: "lipo-3s", name: "LiPo Battery 3S 5200", category: "power", price: 4200, stock: true, level: "",
-    image: "assets/products/lipo-3s.webp", credit: {"by": "RC Lipo battery", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0", "source": "https://commons.wikimedia.org/wiki/File:AGAC5200_60C_3S2P.jpg"},
+    image: "assets/products/lipo-3s.webp", small: "assets/products/small/lipo-3s.webp", credit: {"by": "RC Lipo battery", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0", "source": "https://commons.wikimedia.org/wiki/File:AGAC5200_60C_3S2P.jpg"},
     about: "A hard-case pack for larger quads. Check your connector before ordering.",
     fly: [], size: 138,
     specs: {"Voltage": "11.1V", "Capacity": "5200 mAh", "Discharge": "60C", "Connector": "T-plug"},
@@ -184,7 +185,7 @@ const PRODUCTS = [
     reviews: [] },
 
   { id: "balance-charger", name: "Balance Charger 80W", category: "power", price: 3900, stock: true, level: "",
-    image: "assets/products/balance-charger.webp", credit: {"by": "Easymodel", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0", "source": "https://commons.wikimedia.org/wiki/File:Blc6s_1_600.jpg"},
+    image: "assets/products/balance-charger.webp", small: "assets/products/small/balance-charger.webp", credit: {"by": "Easymodel", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0", "source": "https://commons.wikimedia.org/wiki/File:Blc6s_1_600.jpg"},
     about: "Charges LiPo packs cell by cell and stops by itself when they are full.",
     fly: [], size: 135,
     specs: {"Output": "80 W", "Cells": "1S to 6S LiPo", "Input": "AC and DC", "Display": "LCD"},
@@ -195,7 +196,7 @@ const PRODUCTS = [
     reviews: [] },
 
   { id: "fpv-radio", name: "Compact FPV Radio", category: "radio", price: 5600, stock: true, level: "",
-    image: "assets/products/fpv-radio.webp", credit: {"by": "SokilFPV", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:BetaFPV_LiteRadio_2.jpg"},
+    image: "assets/products/fpv-radio.webp", small: "assets/products/small/fpv-radio.webp", credit: {"by": "SokilFPV", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:BetaFPV_LiteRadio_2.jpg"},
     about: "A light gamepad-style radio that suits beginners and simulator practice.",
     fly: [], size: 165,
     specs: {"Band": "2.4GHz", "Grip": "Gamepad style", "Charging": "USB", "Simulator": "Works over USB"},

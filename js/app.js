@@ -10,7 +10,9 @@
   const url = p => `product.html?id=${encodeURIComponent(p.id)}`;
   const wa = text => `https://wa.me/${SHOP.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
   const isCut = src => /\.(png|webp)$/i.test(src);
-  const pic = p => p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : "<span>Photo coming soon</span>";
+  // Phones get the small copy of a photo when there is one.
+  const sized = (x, s, l, sizes) => `src="${esc(x.image)}"${x.small ? ` srcset="${esc(x.small)} ${s}w, ${esc(x.image)} ${l}w" sizes="${sizes}"` : ""}`;
+  const pic = p => p.image ? `<img ${sized(p, 440, 900, "(max-width:900px) 46vw, 320px")} alt="${esc(p.name)}" loading="lazy" decoding="async">` : "<span>Photo coming soon</span>";
   const stage = p => `<div class="stage${isCut(p.image) ? " cut" : ""}">${pic(p)}</div>`;
   const by = c => `<a href="${esc(c.source)}" target="_blank" rel="noopener">${esc(c.by)}</a>, <a href="${esc(c.licenseUrl)}" target="_blank" rel="noopener">${esc(c.license)}</a>`;
   const credit = p => p.image && p.credit ? `<p class="credit">Photo for reference: ${by(p.credit)}${isCut(p.image) ? (p.photo ? ", background removed in the second photo" : ", background removed") : ""}</p>` : "";
@@ -78,9 +80,35 @@
     if (state.sort === "high") list.sort((a, b) => b.price - a.price);
     return list;
   }
+  /* ---------- motion ---------- */
+  const calm = matchMedia("(prefers-reduced-motion: reduce)"), EASE = "cubic-bezier(.2,.8,.2,1)";
+  const move = (el, frames, ms, delay = 0) => calm.matches ? null : el.animate(frames, { duration: ms, easing: EASE, delay, fill: "backwards" });
+  // Things rise into place the first time they scroll into view. They are never hidden if this does not run.
+  const seen = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forEach((e, i) => {
+    seen.unobserve(e.target);
+    if (e.boundingClientRect.top > innerHeight * .6) move(e.target, [{ opacity: 0, transform: "translateY(28px)" }, { opacity: 1, transform: "none" }], 550, Math.min(i, 5) * 60);
+  }));
+  const watch = s => $$(s).forEach(e => seen.observe(e));
+
+  const cards = new Map();
+  function arrange(list) {
+    const grid = $("#grid"), was = new Map([...grid.children].map(e => [e, e.getBoundingClientRect()]));
+    grid.replaceChildren(...list.map(p => {
+      if (!cards.has(p.id)) { const t = document.createElement("template"); t.innerHTML = card(p); cards.set(p.id, t.content.firstElementChild); }
+      return cards.get(p.id);
+    }));
+    if (!was.size) return;
+    [...grid.children].forEach(e => {
+      const a = was.get(e), b = e.getBoundingClientRect();
+      if (b.top > innerHeight || b.bottom < 0) return;
+      if (!a) move(e, [{ opacity: 0, transform: "scale(.96)" }, { opacity: 1, transform: "none" }], 320);
+      else if (a.left !== b.left || a.top !== b.top) move(e, [{ transform: `translate(${a.left - b.left}px,${Math.max(-innerHeight, Math.min(innerHeight, a.top - b.top))}px)` }, { transform: "none" }], 420);
+    });
+  }
+
   function render() {
     const list = shown();
-    $("#grid").innerHTML = list.map(card).join("");
+    arrange(list);
     $("#empty").hidden = list.length > 0;
     $("#count").textContent = `${list.length} ${list.length === 1 ? "product" : "products"}`;
     $("#clear").hidden = !(state.q || state.cat !== "all");
@@ -90,22 +118,28 @@
     if (on) row.scrollTo({ left: on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2 });
   }
   if ($("#grid")) {
-    $("#kinds").innerHTML = CATEGORIES.map(c => `<button type="button" data-go="${esc(c.id)}" aria-label="${esc(c.name)}"><i><img src="${esc(byId(c.pic)?.image || "")}" alt=""></i><span class="full">${esc(c.name)}</span><span class="short">${esc(c.short)}</span></button>`).join("");
+    $("#kinds").innerHTML = CATEGORIES.map(c => `<button type="button" data-go="${esc(c.id)}" aria-label="${esc(c.name)}"><i><img src="${esc(byId(c.pic)?.small || byId(c.pic)?.image || "")}" alt="" decoding="async"></i><span class="full">${esc(c.name)}</span><span class="short">${esc(c.short)}</span></button>`).join("");
     $("#cats").innerHTML = [{ id: "all", name: "All" }, ...CATEGORIES].map(c => `<button type="button" data-cat="${esc(c.id)}">${esc(c.name)}</button>`).join("");
     const heroes = HERO.map(x => ({ ...x, p: byId(x.id) })).filter(x => x.p);
+    let now = 0;
     const show = n => {
-      const { p, image } = heroes[n];
+      const h = heroes[n], { p } = h;
+      now = n;
       $("#spot").innerHTML = `<p class="name" aria-hidden="true">${esc(p.name).split(" ").map(x => `<span>${x}</span>`).join(" ")}</p>
-        <a class="fly" href="${url(p)}"><img src="${esc(image)}" alt="${esc(p.name)}" fetchpriority="high"></a>
+        <a class="fly" href="${url(p)}"><img ${sized(h, 860, 1700, "(max-width:900px) 100vw, 1300px")} alt="${esc(p.name)}" fetchpriority="high"></a>
         <div class="pitch"><p><b>${money(p.price)}</b>${esc(p.about)}</p><div class="actions">${p.stock ? `<button type="button" class="btn" data-buy="${esc(p.id)}">Buy now</button>` : ""}<a class="btn ghost" href="${url(p)}">See details</a></div></div>
         ${p.credit ? `<p class="by">Photo: ${by(p.credit)}, background removed</p>` : ""}`;
       $$("#picks button").forEach((b, i) => b.setAttribute("aria-pressed", i === n));
     };
     if (heroes.length) {
-      $("#picks").innerHTML = heroes.map(({ p }, i) => `<button type="button" data-pick="${i}"><img src="${esc(p.image)}" alt=""><span><b>${esc(p.name)}</b>${money(p.price)}</span></button>`).join("");
+      $("#picks").innerHTML = heroes.map(({ p }, i) => `<button type="button" data-pick="${i}"><img src="${esc(p.small || p.image)}" alt=""><span><b>${esc(p.name)}</b>${money(p.price)}</span></button>`).join("");
       $$("[data-pick]").forEach(b => b.addEventListener("click", () => show(+b.dataset.pick)));
       show(0);
-      addEventListener("load", () => heroes.slice(1).forEach(x => { new Image().src = x.image; }));
+      const spot = $("#spot"); let x0 = null;
+      spot.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
+      spot.addEventListener("touchend", e => { const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 60) show((now + (d < 0 ? 1 : heroes.length - 1)) % heroes.length); }, { passive: true });
+      // Fetch the other drones once the page has settled, so switching is instant.
+      addEventListener("load", () => setTimeout(() => heroes.slice(1).forEach(x => { new Image().src = x.small && innerWidth <= 900 ? x.small : x.image; }), 1500));
     }
     $$("[data-credit]").forEach(e => { const c = byId(e.dataset.credit)?.credit; if (c) e.innerHTML = `Photo: ${by(c)}`; else e.remove(); });
     $$("[data-cat]").forEach(b => b.addEventListener("click", () => { state.cat = b.dataset.cat; render(); if ($("#cats").getBoundingClientRect().top <= $("header").offsetHeight + 1) $(".status").scrollIntoView(); }));
@@ -141,7 +175,7 @@
     const more = [...PRODUCTS.filter(x => x.category === p.category), ...PRODUCTS.filter(x => x.category !== p.category)].filter(x => x.id !== p.id && x.stock).slice(0, 4);
     page.innerHTML = `<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="index.html#shop">Shop</a><span>/</span><span>${esc(cat(p).name)}</span></nav>
       <div class="detail">
-        <div class="visual"><div class="gallery"${shots.length > 1 ? ` tabindex="0" role="group" aria-label="Photos of ${esc(p.name)}"` : ""}>${(shots.length ? shots : [""]).map(s => stage({ ...p, image: s })).join("")}</div>${shots.length > 1 ? `<div class="thumbs" role="group" aria-label="Photos">${shots.map((s, i) => `<button type="button" class="${isCut(s) ? "cut" : ""}" data-shot="${esc(s)}" aria-pressed="${!i}" aria-label="Photo ${i + 1}"><img src="${esc(s)}" alt=""></button>`).join("")}</div>` : ""}${credit(p)}</div>
+        <div class="visual"><div class="gallery"${shots.length > 1 ? ` tabindex="0" role="group" aria-label="Photos of ${esc(p.name)}"` : ""}>${(shots.length ? shots : [""]).map(s => stage({ ...p, image: s, small: "" })).join("")}</div>${shots.length > 1 ? `<div class="thumbs" role="group" aria-label="Photos">${shots.map((s, i) => `<button type="button" class="${isCut(s) ? "cut" : ""}" data-shot="${esc(s)}" aria-pressed="${!i}" aria-label="Photo ${i + 1}"><img src="${esc(s)}" alt=""></button>`).join("")}</div>` : ""}${credit(p)}</div>
         <div class="info">
           <p class="kind">${esc(cat(p).one)}${p.level ? `, ${esc(p.level.toLowerCase())} level` : ""}</p>
           <h1>${esc(p.name)}</h1>
@@ -172,7 +206,7 @@
     $$("[data-yt]", page).forEach(b => b.addEventListener("click", () => {
       b.outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&playsinline=1&rel=0" title="Video of ${esc(p.name)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
     }));
-    $("#review")?.addEventListener("change", e => { if (e.target.name === "stars") { $("#rest").hidden = false; $("#word").textContent = WORDS[e.target.value]; } });
+    $("#review")?.addEventListener("change", e => { if (e.target.name === "stars") { if ($("#rest").hidden) { $("#rest").hidden = false; move($("#rest"), [{ opacity: 0, transform: "translateY(-10px)" }, { opacity: 1, transform: "none" }], 300); } $("#word").textContent = WORDS[e.target.value]; } });
     $("#review")?.addEventListener("submit", e => {
       e.preventDefault();
       const f = new FormData(e.target);
@@ -225,4 +259,5 @@
   $$("[data-fb]").forEach(l => SHOP.facebook ? l.href = SHOP.facebook : l.hidden = true);
   $$("[data-wa]").forEach(l => SHOP.whatsapp ? l.href = wa(l.dataset.wa) : l.hidden = true);
   if (page) renderProduct();
+  watch(".item,.kinds button,.block h2,.fpv .shot,.how li,.talk>*,.facts section,.reviews>*");
 })();

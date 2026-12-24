@@ -6,25 +6,25 @@
 
   /* ---------- catalogue ---------- */
   const state = { cat: "all", q: "", sort: "featured" };
-  const RUN = { indoor: "indoors", field: "open field" };
+  const RUN = { indoor: "Indoors", field: "Open field" };
   const url = p => `product.html?id=${encodeURIComponent(p.id)}`;
   const wa = text => `https://wa.me/${SHOP.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
   const pic = p => p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : ART(p.art, p.color);
-  const stage = p => `<div class="stage${p.image ? " photo" : ""}" style="--len:${+p.size}">${pic(p)}</div>`;
+  const stage = p => `<div class="stage${p.image ? " photo" : ""}${/\.(png|webp)$/i.test(p.image) ? " cut" : ""}" style="--len:${+p.size}">${pic(p)}</div>`;
 
   const list = (title, items) => items?.length ? `<section><h2>${title}</h2><ul>${items.map(x => `<li>${esc(x)}</li>`).join("")}</ul></section>` : "";
-  const credit = c => c ? `<p class="credit">Photo for reference: <a href="${esc(c.source)}" target="_blank" rel="noopener">${esc(c.by)}</a>, <a href="${esc(c.licenseUrl)}" target="_blank" rel="noopener">${esc(c.license)}</a>, cropped</p>` : "";
+  const credit = c => c ? `<p class="credit">Photo for reference: <a href="${esc(c.source)}" target="_blank" rel="noopener">${esc(c.by)}</a>, <a href="${esc(c.licenseUrl)}" target="_blank" rel="noopener">${esc(c.license)}</a>, background removed</p>` : "";
 
   const WA = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2.500a9.500 9.500 0 0 0-8.200 14.300L2.500 21.500l4.800-1.250A9.500 9.500 0 1 0 12 2.500zm0 1.700a7.800 7.800 0 1 1-4 14.500l-.3-.2-2.850.75.76-2.780-.2-.3A7.800 7.800 0 0 1 12 4.200z"/><path fill="currentColor" d="M8.700 7.300c-.2 0-.5.1-.75.35-.25.27-.95.93-.95 2.260 0 1.330.97 2.620 1.100 2.800.14.18 1.900 3 4.680 4.100 2.310.92 2.780.74 3.280.69.500-.05 1.620-.66 1.850-1.300.23-.64.23-1.190.16-1.300-.07-.11-.25-.18-.52-.32-.27-.14-1.620-.8-1.870-.89-.25-.09-.43-.14-.61.14-.18.27-.7.89-.86 1.070-.16.18-.32.2-.59.07-.27-.14-1.150-.43-2.200-1.360-.81-.72-1.360-1.620-1.520-1.890-.16-.27-.02-.42.12-.56.12-.12.27-.32.41-.48.14-.16.18-.27.27-.45.09-.18.05-.34-.02-.48-.07-.14-.6-1.480-.84-2.020-.22-.5-.45-.43-.61-.44z"/></svg>`;
   const ask = (p, n = 1) => wa(`Hello RC Hub, I want to order:\n${n} x ${p.name}\nPrice: ${money(p.price * n)}\n${new URL(url(p), location.href).href}`);
   const buttons = p => p.stock
     ? `<button type="button" class="btn" data-buy="${esc(p.id)}">Buy now</button>${SHOP.whatsapp ? `<a class="btn ghost" data-order="${esc(p.id)}" href="${esc(ask(p))}" target="_blank" rel="noopener">${WA}<span>Order on WhatsApp</span></a>` : ""}`
     : `<span class="sold">Out of stock</span>`;
-  const KIND = { camera: "Camera drone", fpv: "FPV drone", parts: "Part" };
+  const cat = p => CATEGORIES.find(c => c.id === p.category) || { name: "Products", one: "" };
   const card = p => `<li class="item${p.stock ? "" : " out"}">
     ${stage(p)}
     <h3><a href="${url(p)}">${esc(p.name)}</a></h3>
-    <p class="meta">${esc([KIND[p.category], p.level].filter(Boolean).join(", "))}</p>
+    <p class="meta">${esc([cat(p).one, p.level].filter(Boolean).join(", "))}</p>
     <p class="price">${money(p.price)}</p>
     <div class="acts">${p.stock ? `<button type="button" class="btn" data-buy="${esc(p.id)}">Buy now</button>${SHOP.whatsapp ? `<a class="round" data-order="${esc(p.id)}" href="${esc(ask(p))}" target="_blank" rel="noopener" aria-label="Order ${esc(p.name)} on WhatsApp" title="Order on WhatsApp">${WA}</a>` : ""}` : `<span class="sold">Out of stock</span>`}</div></li>`;
 
@@ -43,31 +43,26 @@
     $("#count").textContent = `${list.length} ${list.length === 1 ? "product" : "products"}`;
     $("#clear").hidden = !(state.q || state.cat !== "all");
     $$("[data-cat]").forEach(b => b.setAttribute("aria-pressed", b.dataset.cat === state.cat));
-  }
-  function slider() {
-    const box = $("#slides"), dots = $("#dots"), items = HERO.map(s => ({ ...s, p: byId(s.id) })).filter(s => s.p);
-    box.innerHTML = items.map((s, i) => `<article class="slide"><img src="${esc(s.image)}" alt="${esc(s.p.name)}"${i ? ' loading="lazy"' : ' fetchpriority="high"'}>
-      <div class="slide-text"><p class="big">${esc(s.p.name)}</p><p class="line">${esc(s.line)}</p><p class="price">${money(s.p.price)}</p>
-      <div class="actions">${s.p.stock ? `<button type="button" class="btn" data-buy="${esc(s.id)}">Buy now</button>` : ""}<a class="btn quiet" href="${url(s.p)}">See details</a></div></div></article>`).join("");
-    dots.innerHTML = items.map((s, i) => `<button type="button" aria-label="Show ${esc(s.p.name)}"${i ? "" : ' aria-current="true"'}><i></i></button>`).join("");
-    const at = () => Math.round(box.scrollLeft / box.clientWidth), go = i => box.scrollTo({ left: i * box.clientWidth, behavior: "smooth" });
-    box.addEventListener("scroll", () => $$("button", dots).forEach((b, i) => i === at() ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")), { passive: true });
-    $$("button", dots).forEach((b, i) => b.addEventListener("click", () => go(i)));
-    // Moves by itself until the visitor touches it, and never when motion is reduced.
-    if (items.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = setInterval(() => { if (!document.hidden && !$("dialog[open]") && scrollY < box.clientHeight / 2) go((at() + 1) % items.length); }, 5000);
-    for (const e of ["pointerdown", "wheel", "keydown", "focusin", "click"]) $("#top").addEventListener(e, () => clearInterval(t), { passive: true });
+    $$("#kinds [data-go]").forEach(b => b.setAttribute("aria-pressed", b.dataset.go === state.cat));
   }
   if ($("#grid")) {
+    $("#kinds").innerHTML = CATEGORIES.map(c => `<button type="button" data-go="${esc(c.id)}" aria-label="${esc(c.name)}"><i style="--c:${esc(c.color)}"><img src="${esc(byId(c.pic)?.image || "")}" alt=""></i>${esc(c.short)}</button>`).join("");
+    $("#cats").innerHTML = [{ id: "all", name: "All" }, ...CATEGORIES].map(c => `<button type="button" data-cat="${esc(c.id)}">${esc(c.name)}</button>`).join("");
+    const top = byId(HERO.id), drones = PRODUCTS.filter(p => ["camera", "fpv"].includes(p.category) && p.stock);
+    $("#hero-img").innerHTML = `<img src="${esc(HERO.image)}" alt="${esc(top?.name || "Drone")}" fetchpriority="high">`;
+    if (top) $("#hero-img").href = url(top);
+    if (drones.length) $("#from").textContent = money(Math.min(...drones.map(p => p.price))); else $(".from").hidden = true;
     $$("[data-cat]").forEach(b => b.addEventListener("click", () => { state.cat = b.dataset.cat; render(); }));
-    $$("[data-go]").forEach(b => b.addEventListener("click", () => { Object.assign(state, { cat: b.dataset.go, q: "" }); $("#q").value = ""; render(); }));
+    $$("#kinds [data-go]").forEach(b => b.addEventListener("click", () => { Object.assign(state, { cat: b.dataset.go, q: "" }); $("#q").value = ""; render(); $("#shop").scrollIntoView(); }));
+    $(".from").addEventListener("click", () => { Object.assign(state, { cat: "all", q: "" }); $("#q").value = ""; render(); });
+    // Highlight Home or Shop in the bottom menu as the page scrolls.
+    const tabs = $$(".tabs a").slice(0, 2);
+    new IntersectionObserver(([e]) => { const inShop = e.isIntersecting; tabs[0].classList.toggle("here", !inShop); tabs[1].classList.toggle("here", inShop); }, { rootMargin: "-45% 0px -45% 0px" }).observe($("#shop"));
     $("#tab-search").addEventListener("click", () => { $("#shop").scrollIntoView(); $("#q").focus({ preventScroll: true }); });
     $("#q").addEventListener("input", e => { state.q = e.target.value; render(); });
     $("#sort").addEventListener("change", e => { state.sort = e.target.value; render(); });
     $$("[data-clear]").forEach(b => b.addEventListener("click", () => { Object.assign(state, { cat: "all", q: "" }); $("#q").value = ""; render(); }));
-    $$("[data-count]").forEach(s => { const n = PRODUCTS.filter(p => p.category === s.dataset.count).length; s.textContent = `${n} ${n === 1 ? "product" : "products"}`; });
-    $("#build").innerHTML = BUILD.map(byId).filter(Boolean).map(card).join("");
-    slider();
+    $("#parts").innerHTML = BUILD.map(byId).filter(Boolean).map(card).join("");
     // Links shared before products had their own page.
     const old = location.hash.match(/^#p\/(.+)$/);
     if (old) location.replace(url({ id: decodeURIComponent(old[1]) }));
@@ -75,7 +70,7 @@
   }
 
   /* ---------- product page ---------- */
-  const page = $("#product-page"), CATS = { camera: "Camera drones", fpv: "FPV drones", parts: "Parts" };
+  const page = $("#product-page");
   function renderProduct() {
     const p = byId(new URLSearchParams(location.search).get("id"));
     if (!p) {
@@ -84,9 +79,9 @@
     }
     document.title = `${p.name} | RC Hub`;
     $("meta[name=description]").content = p.about;
-    const specs = { ...(p.level && { Level: p.level }), ...(p.fly.length && { "Where to fly": p.fly.map(r => RUN[r]).join(", ").replace(/^./, c => c.toUpperCase()) }), ...p.specs, "Longest side": p.size + " mm" };
+    const facts = Object.entries(p.specs).slice(0, 4), row = ([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`;
     const more = [...PRODUCTS.filter(x => x.category === p.category), ...PRODUCTS.filter(x => x.category !== p.category)].filter(x => x.id !== p.id && x.stock).slice(0, 4);
-    page.innerHTML = `<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="index.html#shop">Shop</a><span>/</span><span>${CATS[p.category] || "Products"}</span></nav>
+    page.innerHTML = `<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="index.html#shop">Shop</a><span>/</span><span>${esc(cat(p).name)}</span></nav>
       <div class="detail">
         <div class="visual">${stage(p)}${credit(p.image && p.credit)}</div>
         <div class="info">
@@ -97,11 +92,11 @@
           ${p.stock ? `<div class="howmany"><span id="qty-label">Quantity</span><div class="qty" role="group" aria-labelledby="qty-label"><button type="button" data-step="-1" aria-label="Decrease quantity">−</button><output id="qty">1</output><button type="button" data-step="1" aria-label="Increase quantity">+</button></div></div>
           <div class="buybar">${buttons(p)}</div>` : ""}
           <button type="button" id="share" class="link">Share this product</button>
-          ${list("Highlights", p.features)}
         </div>
       </div>
+      <dl class="stats">${facts.map(row).join("")}</dl>
       <div class="facts">
-        <section><h2>Specifications</h2><dl>${Object.entries(specs).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></section>
+        <div>${list("Highlights", p.features)}${list("Where to fly", p.fly.map(r => RUN[r]))}</div>
         <div>${list("In the box", p.box)}${list("You will also need", p.need)}</div>
         ${p.image ? `<section><h2>Real size</h2><figure><div class="stage" style="--len:${+p.size}">${ART(p.art, p.color)}</div><figcaption><b>${p.size} mm on its longest side</b>Each square is 5 cm. The drawing shows size, not exact looks.</figcaption></figure></section>` : ""}
       </div>
